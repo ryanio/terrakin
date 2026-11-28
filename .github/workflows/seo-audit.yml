@@ -25,7 +25,7 @@ jobs:
           node-version: 24
       - name: Audit the live site
         run: |
-          npx --yes --package workers-start@0.38.2 -- workers-start-seo-audit
+          npx --yes --package workers-start@0.38.2 -- workers-start-seo-audit \
             https://terrakin.org \
             --probe '/r/$id' \
             --probe '/p/$id' \

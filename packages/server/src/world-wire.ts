@@ -38,8 +38,8 @@ import {
   isWay,
   MINUTE_MS,
   type PickupKind,
+  pageAt,
   pageEditionOf,
-  pageOn,
   parseEdgeKey,
   parseKey,
   pickupLeft,
@@ -765,7 +765,7 @@ function pickupsToday(state: WorldState): PickupView[] {
     for (let x = 0; x < state.config.width; x++) {
       const kind = pickupLeft(state, x, y);
       if (!kind) continue;
-      const recipe = kind === RECIPE_PAGE ? pageOn(x, y, day, edition) : null;
+      const recipe = kind === RECIPE_PAGE ? pageAt(state.config, x, y, day, edition) : null;
       out.push({
         x,
         y,

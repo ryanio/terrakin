@@ -10,7 +10,7 @@ import {
 } from "./fixtures/page-edition-log";
 import { RECIPES_CONFIG, RECIPES_HASH, RECIPES_LOG } from "./fixtures/recipes-log";
 import { SHOP_CONFIG, SHOP_LOG } from "./fixtures/shop-log";
-import { gatherableAt, nearestOpenPickup, pickupLeft } from "./gather";
+import { gatherableAt, nearestOpenPickup, pageAt, pickupLeft } from "./gather";
 import { hashWorld } from "./hash";
 import { ITEMS, inventorySize } from "./items";
 import { isPotKind, isPotteryRecipe } from "./pottery";
@@ -25,6 +25,7 @@ import {
   onShelf,
   PAGE_EDITIONS,
   PAGE_RECIPES,
+  PAGES_ROLL_AS_TILE,
   pageEditionOf,
   pageOn,
   picksLeft,
@@ -40,7 +41,7 @@ import { dayOfDate, seasonOf, seasonSpan } from "./season";
 import { BUY_ORDERS, buySeason, type SellKind, townBuys } from "./shop";
 import { expectSupplyHolds, fund, stock } from "./test-support";
 import { type Command, TOWN_ACTOR, type WorldConfig, type WorldEvent } from "./types";
-import { createWorld } from "./world";
+import { createWorld, DEFAULT_CONFIG } from "./world";
 
 // 3x3 plots of 8 tiles. The Commons is plot (1,1). Settling lands on the plot's center, where the
 // starter home puts its hearth: (3, 3) on plot (0, 0), inside a hut from (1, 1) to (5, 5).
@@ -165,6 +166,32 @@ describe("the page edition log", () => {
   });
 });
 
+describe("pages on a regridded world", () => {
+  it("teach the recipe they were rolled with from edition 4, on the same tiles as edition 3", () => {
+    // A 16-tile slot rolls each tile as the 8-tile one it moved from (RFC 0052). Edition 3 read
+    // a page's recipe from the tile itself, so some pages named no recipe and gathering one
+    // learned nothing real. Edition 4 keeps edition 3's tiles and reads the rolled one.
+    const config = { ...DEFAULT_CONFIG, plotSize: 16, width: 64, height: 64 };
+    const nameless = { 3: 0, 4: 0 };
+    let pages = 0;
+    for (let day = DAY; day < DAY + 28; day++) {
+      for (let y = 0; y < config.height; y++) {
+        for (let x = 0; x < config.width; x++) {
+          const kind = gatherableAt(config, x, y, day, true, true, 3);
+          expect(gatherableAt(config, x, y, day, true, true, PAGES_ROLL_AS_TILE)).toBe(kind);
+          if (kind !== "recipe_page") continue;
+          pages++;
+          if (!pageAt(config, x, y, day, 3)) nameless[3]++;
+          if (!pageAt(config, x, y, day, PAGES_ROLL_AS_TILE)) nameless[4]++;
+        }
+      }
+    }
+    expect(pages).toBeGreaterThan(20);
+    expect(nameless[3]).toBeGreaterThan(0);
+    expect(nameless[4]).toBe(0);
+  });
+});
+
 describe("set_page_edition", () => {
   it("comes from the town, moves forward only, and turns on the wider list", () => {
     // Before recipes are learned there is no edition to set.
@@ -172,7 +199,7 @@ describe("set_page_edition", () => {
     const w = opened();
     expect(pageEditionOf(w.state)).toBe(1);
     // An edition that doesn't exist, the one in use, and anyone but the town are all refused.
-    expect(w.code(TOWN_ACTOR, { type: "set_page_edition", edition: 4 })).toBe("server_only");
+    expect(w.code(TOWN_ACTOR, { type: "set_page_edition", edition: 5 })).toBe("server_only");
     expect(w.code(TOWN_ACTOR, { type: "set_page_edition", edition: 0 })).toBe("server_only");
     expect(w.code(TOWN_ACTOR, { type: "set_page_edition", edition: 1 })).toBe("already_set");
     expect(w.code("ada", { type: "set_page_edition", edition: 2 })).toBe("server_only");

@@ -227,6 +227,7 @@ export const gatherable = (state: WorldState, id: string, at: Tile) =>
       ).filter(
         (t) =>
           !pageKnown(
+            state.config,
             t.kind,
             t.x,
             t.y,

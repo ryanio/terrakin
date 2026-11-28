@@ -189,7 +189,15 @@ export const PAGE_EDITIONS: Readonly<Record<number, readonly RecipeName[]>> = {
   1: PAGE_RECIPES,
   2: PAGE_RECIPES_2,
   3: PAGE_RECIPES_3,
+  4: PAGE_RECIPES_3,
 };
+
+/**
+ * Edition 4 keeps edition 3's list, so the same tiles hold a page, and reads the recipe a page
+ * teaches from the tile it was rolled on (`pageAt`). Before it, on a regridded world, a page could
+ * name another recipe than its roll, or none at all.
+ */
+export const PAGES_ROLL_AS_TILE = 4;
 
 /** The page edition a world reads: `state.recipes.pages`, or 1 where it has none. */
 export const pageEditionOf = (state: WorldState): number => state.recipes?.pages ?? 1;

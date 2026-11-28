@@ -3429,7 +3429,15 @@ function paintGatherButton() {
           (x, y) => m.mayGatherAt(x, y, you),
         ).filter(
           (t) =>
-            !pageKnown(t.kind, t.x, t.y, m.day ?? 0, (r) => knownRecipes.has(r), m.pageEdition),
+            !pageKnown(
+              m.config,
+              t.kind,
+              t.x,
+              t.y,
+              m.day ?? 0,
+              (r) => knownRecipes.has(r),
+              m.pageEdition,
+            ),
         ).length
       : 0;
   // Gathering happens on the ground floor (RFC 0028): upstairs the sim refuses it.

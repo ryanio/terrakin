@@ -100,6 +100,7 @@ Each system's module holds its numbers in one exported constant (`ECONOMY`, `ITE
 ## Gathering and finds
 
 - What lies where is a pure function of tile and day (`gatherableAt`). Changing the spawn or `GATHER`'s chances changes replay; `gather.test.ts` pins both. Only today's picked tiles live in state.
+- Which recipe a page teaches is `pageAt`, never `pageOn` with a tile: from page edition 4 it reads the tile the page was rolled on, the one a regrid moved it from ([decision 0444](../../docs/knowledge/decisions/0444-page-edition-4-reads-a-page-s-recipe-from-the-tile-it-was-ro.md)).
 - `FIND_SPAWNS` and `PAGE_RECIPES` are frozen: a new find, card page, or new numbers is a new table behind a new switch. `gather.test.ts` fails on a find no table spawns. Finds, pages, and clay each roll on their own and only where nothing else lies, so turning one on moves nothing else.
 - `own_plot_pickups` and `open_way_pickups` gate who may gather where (`mayGatherOn`, which clients call too).
 

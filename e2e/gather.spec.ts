@@ -13,7 +13,7 @@ interface Tile {
   x: number;
   y: number;
 }
-type Pickup = Tile & { kind: string; ownersOnly?: true };
+type Pickup = Tile & { kind: string; ownersOnly?: true; recipe?: string };
 
 test("tap a pickup within reach and find it in your things; on someone else's plot, hear whose it is", async ({
   page,
@@ -195,6 +195,13 @@ test("tap a pickup within reach and find it in your things; on someone else's pl
       await act(page.request, fay.token, { type: "release" });
     }
     if (!home) throw new Error("No free plot with a pickup near its middle in the test world");
+    // A recipe page (RFC 0024) teaches its recipe instead of going in her things, and one she
+    // already knows stays where it lies, so pages are checked against what she knows.
+    const knew = new Set<string>(
+      (await read(page.request, fay.token, "/v1/inventory")).inventory.recipes,
+    );
+    const pages = inReach.filter((p) => p.kind === "recipe_page");
+    const taken = inReach.filter((p) => p.kind !== "recipe_page" || !knew.has(p.recipe ?? ""));
 
     await signIn(page, fay);
     await page.goto("/world");
@@ -211,14 +218,16 @@ test("tap a pickup within reach and find it in your things; on someone else's pl
     await page.screenshot({ path: "test-results/gather-all-done.png" });
     // Every one of them is in her things, and picked clean for everyone.
     const want = new Map<string, number>();
-    for (const p of inReach) want.set(p.kind, (want.get(p.kind) ?? 0) + 1);
-    const stacks = (await read(page.request, fay.token, "/v1/inventory")).inventory.stacks as {
-      kind: string;
-      count: number;
-    }[];
+    for (const p of taken) {
+      if (p.kind !== "recipe_page") want.set(p.kind, (want.get(p.kind) ?? 0) + 1);
+    }
+    const { inventory } = await read(page.request, fay.token, "/v1/inventory");
+    const stacks = inventory.stacks as { kind: string; count: number }[];
     for (const [kind, count] of want) expect(stacks).toContainEqual({ kind, count });
+    expect(stacks.map((s) => s.kind)).not.toContain("recipe_page");
+    for (const p of pages) expect(inventory.recipes).toContain(p.recipe);
     const after = await (await page.request.get("/v1/world")).json();
-    for (const p of inReach) expect(after.gathered).toContainEqual({ x: p.x, y: p.y });
+    for (const p of taken) expect(after.gathered).toContainEqual({ x: p.x, y: p.y });
   });
 
   await test.step("forage a find on the map and see it in your collection book", async () => {

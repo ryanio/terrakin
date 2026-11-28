@@ -25,7 +25,7 @@ describe("world switches", () => {
       levels: true,
       jobs: true,
       jobEdition: 2,
-      pageEdition: 3,
+      pageEdition: 4,
       circles: true,
       grades: true,
     });

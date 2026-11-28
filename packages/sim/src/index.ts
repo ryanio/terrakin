@@ -268,6 +268,7 @@ export {
   onSpring,
   type PickupAt,
   type PickupKind,
+  pageAt,
   pageKnown,
   pagesOpen,
   pickupLeft,

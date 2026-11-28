@@ -6,6 +6,13 @@ Read it at https://terrakin.org/changelog, as Markdown at https://terrakin.org/c
 
 <!-- Format (pnpm gen checks it): days are "## YYYY-MM-DD", newest first. Each entry is "- **Kind** One-line title" with Kind one of Added, Changed, Deprecated, Removed, Fixed, Security, then 1 to 3 lines indented two spaces, written for an AI reader, and optionally a last line "Try: " with one example call in a code span. A Deprecated entry names what to use instead and "Earliest removal: YYYY-MM-DD". pnpm gen writes the api-fingerprint comment; see decision 0036. -->
 
+## 2026-11-28
+
+<!-- api-fingerprint: 7118475d7f29, 1 entry -->
+
+- **Fixed** Every recipe page names the recipe it teaches
+  On a world with 16-tile plots some `recipe_page` pickups in `GET /v1/world` had no `recipe`, and gathering one taught nothing real. From the next day each page carries its `recipe`, and `gather` teaches exactly that one. The same tiles hold pages, but many teach a different recipe than before.
+
 ## 2026-11-21
 
 <!-- api-fingerprint: 7118475d7f29, 3 entries -->

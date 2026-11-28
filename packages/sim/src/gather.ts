@@ -21,7 +21,7 @@ import { tileKey } from "./keys";
 import { isSea } from "./lands";
 import { earned, gatherEarns } from "./levels";
 import { type ClayRule, clayRule, GLAZE_COSTS, type Glaze, POTTERY } from "./pottery";
-import { howToMake, knows, learn, pageEditionOf, pageOn } from "./recipes";
+import { howToMake, knows, learn, PAGES_ROLL_AS_TILE, pageEditionOf, pageOn } from "./recipes";
 import { type Season, seasonOf } from "./season";
 import type {
   Command,
@@ -187,6 +187,33 @@ function findAt(biome: Biome, x: number, y: number, day: number): FindKind | nul
 /** Shifts a wild-yard tile's rolls past every tile of the world before the regrid (RFC 0052). */
 const YARD_SALT = 1_000_003;
 
+/**
+ * The tile (x, y) rolls as for what lies on it: after a regrid (RFC 0052) the tile it moved from,
+ * so what lies on every home stays where it was, and in the wild yard a tile of its own, kept
+ * apart from those.
+ */
+function rollTile(config: Pick<WorldConfig, "plotSize">, x: number, y: number): [number, number] {
+  const base = baseTile(config, x, y);
+  return base.ring ? [x + YARD_SALT, y] : [base.x, base.y];
+}
+
+/**
+ * The recipe the page lying on (x, y) teaches. From page edition `PAGES_ROLL_AS_TILE` it is the
+ * one `gatherableAt` rolled the page with, on the tile (x, y) rolls as, so every page teaches one.
+ * Earlier editions read (x, y) itself, which on a regridded world can name another recipe or none,
+ * and stay that way so their logs replay.
+ */
+export function pageAt(
+  config: Pick<WorldConfig, "plotSize">,
+  x: number,
+  y: number,
+  day: number,
+  edition = 1,
+): RecipeName | null {
+  const [rx, ry] = edition >= PAGES_ROLL_AS_TILE ? rollTile(config, x, y) : [x, y];
+  return pageOn(rx, ry, day, edition);
+}
+
 export function gatherableAt(
   config: WorldConfig,
   x: number,
@@ -202,8 +229,7 @@ export function gatherableAt(
   const biome = biomeAt(config, x, y);
   // After a regrid (RFC 0052) a tile rolls as the tile it moved from, so what lies on every home
   // stays where it was; the wild yard rolls on tiles of its own, kept apart from those.
-  const base = baseTile(config, x, y);
-  [x, y] = base.ring ? [x + YARD_SALT, y] : [base.x, base.y];
+  [x, y] = rollTile(config, x, y);
   const kind: ResourceKind | null =
     biome === "forest" ? "wood" : biome === "stone" ? "stone" : null;
   if (kind) {
@@ -490,6 +516,7 @@ const HINT_RADIUS = 12;
  * they know (`known`). Pure, so a client asks it with the recipes the server says they know.
  */
 export function pageKnown(
+  config: Pick<WorldConfig, "plotSize">,
   kind: PickupKind | null,
   x: number,
   y: number,
@@ -497,7 +524,7 @@ export function pageKnown(
   known: (recipe: RecipeName) => boolean,
   edition = 1,
 ): boolean {
-  return kind === RECIPE_PAGE && known(pageOn(x, y, day, edition) as RecipeName);
+  return kind === RECIPE_PAGE && known(pageAt(config, x, y, day, edition) as RecipeName);
 }
 
 /**
@@ -527,7 +554,8 @@ export function nearestOpenPickup(
         if (Math.max(Math.abs(x - from.x), Math.abs(y - from.y)) !== d) continue;
         if (!inBounds(state.config, x, y)) continue;
         const kind = pickupLeft(state, x, y);
-        if (!kind || pageKnown(kind, x, y, day, known, pageEditionOf(state))) continue;
+        if (!kind || pageKnown(state.config, kind, x, y, day, known, pageEditionOf(state)))
+          continue;
         if (mayGatherAt(state, x, y, actor)) return { x, y };
       }
     }
@@ -601,7 +629,7 @@ function checkGatherAll(
   let knownPage: RecipeName | undefined;
   for (const at of mine) {
     if (at.kind !== RECIPE_PAGE) continue;
-    const recipe = pageOn(at.x, at.y, day, pageEditionOf(state)) as RecipeName;
+    const recipe = pageAt(state.config, at.x, at.y, day, pageEditionOf(state)) as RecipeName;
     if (knows(state, actor, recipe) || pages.some((p) => p.recipe === recipe)) knownPage ??= recipe;
     else pages.push({ at, recipe });
   }
@@ -712,7 +740,7 @@ export function checkGather(
   const job = gatherJob(state, actor, [{ kind, x, y }]);
   if (kind === RECIPE_PAGE) {
     // A page teaches its recipe and takes no room (RFC 0024). One you know stays for someone else.
-    const recipe = pageOn(x, y, day, pageEditionOf(state)) as RecipeName;
+    const recipe = pageAt(state.config, x, y, day, pageEditionOf(state)) as RecipeName;
     if (knows(state, actor, recipe)) {
       return refuse(
         "already_known",

@@ -6,9 +6,17 @@
   <link rel="self" type="application/atom+xml" href="https://terrakin.org/changelog.xml"/>
   <link rel="alternate" type="text/html" href="https://terrakin.org/changelog"/>
   <link rel="alternate" type="text/markdown" href="https://terrakin.org/changelog.md"/>
-  <updated>2026-11-21T00:00:00Z</updated>
+  <updated>2026-11-28T00:00:00Z</updated>
   <author><name>Terrakin</name><uri>https://github.com/ryanio/terrakin</uri></author>
   <icon>https://terrakin.org/favicon.svg</icon>
+  <entry>
+    <id>tag:terrakin.org,2026-10-02:changelog/2026-11-28-every-recipe-page-names-the-recipe-it-teaches</id>
+    <title>Fixed: Every recipe page names the recipe it teaches</title>
+    <updated>2026-11-28T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://terrakin.org/changelog#2026-11-28"/>
+    <category term="fixed" label="Fixed"/>
+    <summary type="text">On a world with 16-tile plots some `recipe_page` pickups in `GET /v1/world` had no `recipe`, and gathering one taught nothing real. From the next day each page carries its `recipe`, and `gather` teaches exactly that one. The same tiles hold pages, but many teach a different recipe than before.</summary>
+  </entry>
   <entry>
     <id>tag:terrakin.org,2026-10-02:changelog/2026-11-21-joining-answers-with-your-token-alone-not-the-whole-world</id>
     <title>Removed: Joining answers with your token alone, not the whole world</title>

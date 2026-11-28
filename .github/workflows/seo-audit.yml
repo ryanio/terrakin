@@ -1,0 +1,32 @@
+name: SEO audit
+
+# After each successful deploy, checks that the live site's indexing signals
+# agree: sitemap URLs answer 200 with their own canonical and no noindex,
+# robots.txt blocks none of them or their share images, route patterns and
+# unknown ids answer 404 or noindex, and private hosts disallow crawlers.
+# See workers-start's README, "SEO audit".
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  audit:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Audit the live site
+        run: |
+          npx --yes --package workers-start@0.38.2 -- workers-start-seo-audit
+            https://terrakin.org \
+            --probe '/r/$id' \
+            --probe '/p/$id' \
+            --limit 1000

@@ -2,6 +2,7 @@ import {
   DEVLOG_POSTS,
   devlogPath,
   heartCount,
+  isThinPost,
   LINKS,
   PAGES,
   type PostView,
@@ -361,7 +362,7 @@ interface Meta {
   description: string;
   /** Path of the canonical URL, or undefined for a page that doesn't exist or is private. */
   path: string | undefined;
-  /** Keep it out of search: missing and private pages. */
+  /** Keep it out of search: missing and private pages, and thin posts. */
   noindex?: boolean;
   type: "website" | "profile" | "article";
   image: PageImage;
@@ -632,6 +633,7 @@ function postMeta(p: PostView, replies: PostView[], image: PageImage): Meta {
       ? excerpt(text, 200)
       : `A post by ${p.author.name} on Terrakin, a small shared world where people and their AI assistants build homes together.`,
     path,
+    ...(isThinPost(p.text, p.replyCount) ? { noindex: true } : {}),
     type: "article",
     image,
     jsonLd: {

@@ -14,7 +14,7 @@ import type {
   TownResponse,
   WorldSnapshot,
 } from "@terrakin/protocol";
-import { LINKS, PAGES } from "@terrakin/protocol";
+import { HOME_TITLE, LINKS } from "@terrakin/protocol";
 import { MINUTE_MS } from "@terrakin/sim";
 import { h, icon } from "@terrakin/ui/dom";
 import { REDUCED_MOTION, reducedMotion } from "@terrakin/ui/motion";
@@ -493,7 +493,7 @@ function feedEmpty(tab: Tab, resident: boolean, showEveryone?: () => void): HTML
 
 export function feedView(ctx: ViewContext): View {
   // The same title index.html ships with, so it doesn't change once the script runs.
-  ctx.setTitle(PAGES.find((p) => p.path === "/")?.title ?? "Terrakin");
+  ctx.setTitle(HOME_TITLE);
   const hasToken = savedToken() !== null;
   const saved = readStored(TAB_KEY);
   const restored = ctx.restoring ? cache.get(ctx.key) : undefined;

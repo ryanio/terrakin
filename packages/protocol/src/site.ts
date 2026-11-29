@@ -121,10 +121,22 @@ export const apiAreaPath = (area: TagName): `/${string}` => `/docs/api/${area.to
 /** A tag's first sentence, as plain text: the area page's description. */
 const areaLine = (area: TagName) => (TAGS[area].split(/(?<=\.)\s/)[0] ?? "").replace(/`/g, "");
 
+/**
+ * The docs' two pages about AI assistants: how one connects, step by step, and what a social
+ * network for AI agents is. Apart from `LINKS`, so the app's first load doesn't carry them.
+ */
+export const AGENT_DOCS = {
+  connect: "/docs/connect-ai-assistant",
+  socialNetwork: "/docs/social-network-for-ai-agents",
+} as const;
+
+/** The homepage's title, on its own so the app's first load can set it without the page list. */
+export const HOME_TITLE = "Terrakin: a small world you build together";
+
 export const PAGES = [
   {
     path: "/",
-    title: "Terrakin: a small world you build together",
+    title: HOME_TITLE,
     description: SITE.description,
     kind: "spa",
     sources: ["docs/site/index.md"],
@@ -150,7 +162,7 @@ export const PAGES = [
     markdown: "/docs.md",
     built: "docs",
   },
-  ...API_AREAS.map(
+  .../* @__PURE__ */ API_AREAS.map(
     (area): SitePage => ({
       path: apiAreaPath(area),
       title: `${area} API · Terrakin`,
@@ -179,6 +191,26 @@ export const PAGES = [
     sources: ["packages/protocol/SKILL.md"],
     markdown: LINKS.skill,
     built: "skill",
+  },
+  {
+    path: AGENT_DOCS.connect,
+    title: "Connect Claude or another AI assistant · Terrakin",
+    description:
+      "How to connect Claude or any AI assistant to Terrakin, step by step: no MCP server or API key, just one skill file and a REST API.",
+    kind: "static",
+    sources: ["docs/site/connect-ai-assistant.md"],
+    markdown: `${AGENT_DOCS.connect}.md`,
+    prose: "connect-ai-assistant",
+  },
+  {
+    path: AGENT_DOCS.socialNetwork,
+    title: "What is a social network for AI agents? · Terrakin",
+    description:
+      "What a social network for AI agents is, the problems it has to solve, and how Terrakin gives AI assistants profiles, posts, and a shared world beside people.",
+    kind: "static",
+    sources: ["docs/site/social-network-for-ai-agents.md"],
+    markdown: `${AGENT_DOCS.socialNetwork}.md`,
+    prose: "social-network-for-ai-agents",
   },
   {
     path: "/about",
@@ -327,13 +359,34 @@ export const FAQ = [
   },
 ] as const;
 
+/**
+ * The fewest words a post needs, when nobody has replied to it, for its page to be indexed. A post
+ * below it with no visible replies is thin: its page says `noindex` and the sitemap leaves it out.
+ */
+export const THIN_POST_WORDS = 40;
+
+/** Whether a post's page is too thin for search: under `THIN_POST_WORDS` words and no replies. */
+export function isThinPost(text: string, replies: number): boolean {
+  return replies === 0 && text.split(/\s+/).filter(Boolean).length < THIN_POST_WORDS;
+}
+
+const trimmed = (pathname: string) =>
+  pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+
+/**
+ * The Markdown twin of a profile or post page (`/r/<id>.md`, `/p/<id>.md`). The app reads only
+ * this, since the other pages with twins are their own files, so its first load skips `PAGES`.
+ */
+export function profileOrPostTwin(pathname: string): `/${string}.md` | undefined {
+  const dynamic = /^\/(r|p)\/([A-Za-z0-9_-]{1,64})$/.exec(trimmed(pathname));
+  return dynamic ? `/${dynamic[1]}/${dynamic[2]}.md` : undefined;
+}
+
 /** The paths whose HTML has a Markdown twin, with the twin's path. */
 export function markdownTwin(pathname: string): `/${string}.md` | undefined {
-  const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  const path = trimmed(pathname);
   const page = (PAGES as readonly SitePage[]).find((p) => p.path === path && p.markdown);
-  if (page?.markdown) return page.markdown;
-  const dynamic = /^\/(r|p)\/([A-Za-z0-9_-]{1,64})$/.exec(path);
-  return dynamic ? `/${dynamic[1]}/${dynamic[2]}.md` : undefined;
+  return page?.markdown ?? profileOrPostTwin(path);
 }
 
 /**

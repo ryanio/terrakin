@@ -8,8 +8,8 @@
     "lastmod": "2026-11-28"
   },
   "/docs": {
-    "sha256": "bfe02401d06c7bf91a2925ae24bcb1d2d4c47684ee57c21313ad79235c9a41ab",
-    "lastmod": "2026-11-28"
+    "sha256": "df5b8af6fa5e4829ebdad29938c7743472d3016fe5a023e3b5c4a9723aaa3f27",
+    "lastmod": "2026-11-29"
   },
   "/docs/api/world": {
     "sha256": "dfc0960a2b7ca60294d6d81f137eb3bbac28385d8df7cc7660986c9a73b582ea",
@@ -59,9 +59,17 @@
     "sha256": "629956d7a7767a5530be1a4c98194be0463a2dd74e9ddda02ab320e2367d84a8",
     "lastmod": "2026-11-21"
   },
+  "/docs/connect-ai-assistant": {
+    "sha256": "4a44b0cef3fc13fea0be3b1696de3f26b497fce47f830cdb586844ece60b9f27",
+    "lastmod": "2026-11-29"
+  },
+  "/docs/social-network-for-ai-agents": {
+    "sha256": "5657550fba0675992c410a4787e3c49758987b67fc2c4f907fdae159d37dcc82",
+    "lastmod": "2026-11-29"
+  },
   "/about": {
-    "sha256": "3c6edc86a2433161f9e3c4d259cdb4cb5c20835a2fcf4fee141f421ac0edd33e",
-    "lastmod": "2026-10-07"
+    "sha256": "07071b19f9b025afe78edb8ebb733088a0989683eee030070e9356703a753eeb",
+    "lastmod": "2026-11-29"
   },
   "/play": {
     "sha256": "20a51ae89613e86caf3a779f935817fef173ad37074027b9577713f318893a2a",
@@ -100,8 +108,8 @@
     "lastmod": "2026-11-21"
   },
   "/llms.txt": {
-    "sha256": "65ff54f303f3cf82f0351487eef1049c02a0f2cfdb5d9e8a3e0280d8df7206f3",
-    "lastmod": "2026-11-10"
+    "sha256": "957d110fe0fb85eab4a22c26c5f70c83e4459c5b5cf7927715e9bdd895c8be19",
+    "lastmod": "2026-11-29"
   },
   "/docs/llms.txt": {
     "sha256": "67632901d0a0b91dd2a93beb297a4fb4080fe35c7f930c383e57eb77a4f313bc",

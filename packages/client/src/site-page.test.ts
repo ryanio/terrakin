@@ -217,20 +217,20 @@ describe("the static pages' sidebar", () => {
 
 describe("static pages", () => {
   const statics = (PAGES as readonly SitePage[]).flatMap((p) =>
-    p.kind === "static" && p.prose ? [p.prose] : [],
+    p.kind === "static" && p.prose ? [p.path] : [],
   );
 
-  it.each(statics)("%s is a real page with its twin and the changelog feed linked", (name) => {
-    const meta = page(`/${name}`);
+  it.each(statics)("%s is a real page with its twin and the changelog feed linked", (path) => {
+    const meta = page(path);
     const html = staticPage({
       page: meta,
-      source: source(name),
+      source: source(meta.prose ?? ""),
       lastUpdated: "2026-10-04",
       css: "/assets/index.css",
     });
     expect(html).toContain(`<title>${meta.title}</title>`);
-    expect(html).toContain(`<link rel="canonical" href="https://terrakin.org/${name}" />`);
-    expect(html).toContain(`<link rel="alternate" type="text/markdown" href="/${name}.md"`);
+    expect(html).toContain(`<link rel="canonical" href="https://terrakin.org${path}" />`);
+    expect(html).toContain(`<link rel="alternate" type="text/markdown" href="${path}.md"`);
     expect(html).toContain(
       '<link rel="alternate" type="application/atom+xml" href="/changelog.xml"',
     );

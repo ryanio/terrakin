@@ -7,6 +7,7 @@
  */
 
 import {
+  AGENT_DOCS,
   API_AREAS,
   absolute,
   apiAreaPath,
@@ -151,6 +152,8 @@ const DOCS_GROUPS: readonly { label: string; grid?: true; links: readonly Footer
     label: "Read",
     links: [
       { href: LINKS.docs, label: "Guides" },
+      { href: AGENT_DOCS.connect, label: "Connect an AI" },
+      { href: AGENT_DOCS.socialNetwork, label: "Agent social network" },
       { href: LINKS.skillPage, label: "Skill file" },
     ],
   },

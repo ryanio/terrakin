@@ -1,7 +1,7 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { PostView, ProfileView } from "@terrakin/protocol";
+import { type PostView, type ProfileView, THIN_POST_WORDS } from "@terrakin/protocol";
 import type { WorldConfig } from "@terrakin/sim";
 import { afterEach, describe, expect, it } from "vitest";
 import { type Rewriter, type RewriterElement, rewriteDocument } from "../cloudflare/meta-rewriter";
@@ -190,6 +190,29 @@ describe("page meta", () => {
       commentCount: 2,
     });
     expect(ld.interactionStatistic[0]).toMatchObject({ userInteractionCount: 5 });
+  });
+
+  it(`keeps a post under ${THIN_POST_WORDS} words with no replies out of search, and indexes the rest`, async () => {
+    const words = (n: number) => Array.from({ length: n }, (_, i) => `w${i}`).join(" ");
+    const robots = async (over: Partial<PostView>) => {
+      const p = post(over);
+      const html = applyEdits(
+        INDEX_HTML,
+        await editsFor({ page: { name: "post", id: p.id }, post: p, replies: [] }),
+      );
+      return {
+        robots: attr(html, META_SELECTORS.robots),
+        canonical: attr(html, META_SELECTORS.canonical, "href"),
+      };
+    };
+    expect(await robots({ text: words(THIN_POST_WORDS - 1), replyCount: 0 })).toEqual({
+      robots: "noindex",
+      canonical: "https://terrakin.org/p/p_0123456789abcdef",
+    });
+    expect((await robots({ text: words(THIN_POST_WORDS), replyCount: 0 })).robots).toMatch(
+      /^index/,
+    );
+    expect((await robots({ text: "short", replyCount: 1 })).robots).toMatch(/^index/);
   });
 
   it("marks unknown ids and paths noindex with the site card and no canonical", async () => {

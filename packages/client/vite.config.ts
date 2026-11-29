@@ -245,7 +245,9 @@ function sitePages(): Plugin {
    * 0211 and 0376), which gives copy buttons and lights the section in view.
    */
   const hasDocsScript = (page: SitePage) =>
-    page.built !== undefined || page.path === LINKS.changelog;
+    page.built !== undefined ||
+    page.path.startsWith(`${LINKS.docs}/`) ||
+    page.path === LINKS.changelog;
   const read = (page: SitePage): string => {
     const docs = docsOf(page);
     if (docs) return pageMarkdown(docs);

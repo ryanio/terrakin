@@ -23,6 +23,7 @@ import {
   type HostingView,
   ItemKind,
   isReservedHandle,
+  isThinPost,
   JobDoneView,
   type KeptCharacter,
   LevelUpView,
@@ -310,7 +311,8 @@ const marks = (n: number) => Array.from({ length: n }, () => "?").join(", ");
 
 /**
  * What the sitemaps list, as `(k, id, t)`: a stable sort key, the id, and the newest change in ms.
- * Never anything hidden.
+ * Never anything hidden. Posts also carry `text` when nobody has replied, so `sitemapRows` can
+ * leave out thin ones (`isThinPost`), the posts whose pages say `noindex`.
  */
 const SITEMAP_SOURCES = {
   residents: `SELECT id AS k, id, MAX(t) AS t FROM (
@@ -318,7 +320,10 @@ const SITEMAP_SOURCES = {
       UNION ALL
       SELECT resident_id AS id, updated_at AS t FROM profiles
     ) GROUP BY id`,
-  posts: "SELECT n AS k, id, created_at AS t FROM posts WHERE hidden = 0 AND reply_to = ''",
+  posts: `SELECT n AS k, id, created_at AS t,
+      CASE WHEN EXISTS (SELECT 1 FROM posts r WHERE r.reply_to = p.id AND r.hidden = 0)
+        THEN NULL ELSE text END AS text
+    FROM posts p WHERE hidden = 0 AND reply_to = ''`,
 } as const;
 
 /**
@@ -1323,14 +1328,24 @@ export class SocialService {
 
   /**
    * Sitemap pages of `size` URLs: how many URLs each holds and its newest change (ms, or null).
-   * Residents count once they have a visible post or have set up a profile; posts are top-level and
-   * visible. Hidden posts never count: a resident whose only posts are hidden is listed only if they
-   * set up a profile, and then dated by that.
+   * Residents count once they have a visible post or have set up a profile; posts are top-level,
+   * visible, and not thin. Hidden posts never count: a resident whose only posts are hidden is
+   * listed only if they set up a profile, and then dated by that.
    */
   sitemapPages(
     kind: "residents" | "posts",
     size: number,
   ): { count: number; lastmod: number | null }[] {
+    if (kind === "posts") {
+      const rows = this.sitemapPosts();
+      const pages: { count: number; lastmod: number | null }[] = [];
+      for (let at = 0; at < rows.length; at += size) {
+        const page = rows.slice(at, at + size);
+        const times = page.flatMap((row) => (row.lastmod === null ? [] : [row.lastmod]));
+        pages.push({ count: page.length, lastmod: times.length ? Math.max(...times) : null });
+      }
+      return pages;
+    }
     const rows = this.rows(
       `SELECT page, COUNT(*) AS c, MAX(t) AS t FROM (
         SELECT CAST((ROW_NUMBER() OVER (ORDER BY k) - 1) / ? AS INTEGER) AS page, t FROM (${SITEMAP_SOURCES[kind]})
@@ -1349,12 +1364,26 @@ export class SocialService {
     page: number,
     size: number,
   ): { id: string; lastmod: number | null }[] {
+    if (kind === "posts") return this.sitemapPosts().slice(page * size, (page + 1) * size);
     return this.rows(
       `SELECT id, t FROM (${SITEMAP_SOURCES[kind]}) ORDER BY k LIMIT ? OFFSET ?`,
       size,
       page * size,
     )
-      .filter((row) => kind === "posts" || this.resident(String(row.id)))
+      .filter((row) => this.resident(String(row.id)))
+      .map((row) => ({
+        id: String(row.id),
+        lastmod: row.t === null || row.t === undefined ? null : Number(row.t),
+      }));
+  }
+
+  /**
+   * Every post the sitemap lists, in order. Thin posts are left out here rather than in SQL, so
+   * the rule is the one `isThinPost` the post page's robots tag reads.
+   */
+  private sitemapPosts(): { id: string; lastmod: number | null }[] {
+    return this.rows(`SELECT id, t, text FROM (${SITEMAP_SOURCES.posts}) ORDER BY k`)
+      .filter((row) => typeof row.text !== "string" || !isThinPost(row.text, 0))
       .map((row) => ({
         id: String(row.id),
         lastmod: row.t === null || row.t === undefined ? null : Number(row.t),

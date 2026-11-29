@@ -4,7 +4,7 @@ import "@fontsource-variable/fraunces/full.css";
 import "@fontsource-variable/fraunces/wonk-italic.css";
 import "@fontsource-variable/figtree";
 import "@fontsource-variable/figtree/wght-italic.css";
-import { markdownTwin } from "@terrakin/protocol";
+import { profileOrPostTwin } from "@terrakin/protocol";
 import { h, icon } from "@terrakin/ui/dom";
 import { badgeText } from "@terrakin/ui/format";
 import { useModelViewer, usePlaceTap } from "@terrakin/ui/media";
@@ -249,7 +249,8 @@ function onNavigate(nav: Navigation) {
   paintNav(route);
   pageView(routeTemplate(route));
   // Agents reading the page find its Markdown twin (the server also sends it as a Link header).
-  $("md-alternate").setAttribute("href", markdownTwin(location.pathname) ?? "/index.md");
+  // The app's other pages share the home twin.
+  $("md-alternate").setAttribute("href", profileOrPostTwin(location.pathname) ?? "/index.md");
 
   if (route.name === "world") {
     document.title = "World · Terrakin";

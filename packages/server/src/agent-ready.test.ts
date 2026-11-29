@@ -9,6 +9,7 @@ import {
   DEVLOG_POSTS,
   RATE_LIMITS,
   SITEMAP_MAX_URLS,
+  THIN_POST_WORDS,
 } from "@terrakin/protocol";
 import type { WorldConfig } from "@terrakin/sim";
 import { afterEach, describe, expect, it } from "vitest";
@@ -360,7 +361,10 @@ describe("sitemaps", () => {
   const LASTMOD = /<lastmod>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z<\/lastmod>/;
   const locs = (xml: string) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 
-  it("indexes the fixed pages, profiles, and posts, never hidden ones", async () => {
+  /** A post just long enough to be indexed with no replies. */
+  const FULL_TEXT = Array.from({ length: THIN_POST_WORDS }, (_, i) => `word${i}`).join(" ");
+
+  it("indexes the fixed pages, profiles, and posts, never hidden or thin ones", async () => {
     const { call, join, sql } = await start();
     const wren = await join("Wren");
     const quiet = await join("Quiet"); // never posts: no page worth listing
@@ -376,6 +380,18 @@ describe("sitemaps", () => {
     const gone = (await call("POST", "/v1/posts", { body: { text: "gone" }, token: hidden.token }))
       .body.post;
     sql.exec("UPDATE posts SET hidden = 1 WHERE id = ?", gone.id);
+    // Short with no replies is thin; just as short, a hidden reply doesn't save it; long is kept.
+    const thin = (await call("POST", "/v1/posts", { body: { text: "just hi" }, token: wren.token }))
+      .body.post;
+    const full = (await call("POST", "/v1/posts", { body: { text: FULL_TEXT }, token: wren.token }))
+      .body.post;
+    const hiddenReply = (
+      await call("POST", "/v1/posts", {
+        body: { text: "hidden answer", replyTo: thin.id },
+        token: wren.token,
+      })
+    ).body.post;
+    sql.exec("UPDATE posts SET hidden = 1 WHERE id = ?", hiddenReply.id);
 
     const index = await call("GET", "/sitemap.xml");
     expect(index.status).toBe(200);
@@ -398,7 +414,10 @@ describe("sitemaps", () => {
     expect((await call("GET", "/sitemap-residents.xml")).text).toBe(residents.text);
 
     const posts = await call("GET", "/sitemap-posts-1.xml");
-    expect(locs(posts.text)).toEqual([`https://terrakin.org/p/${kept.id}`]);
+    expect(locs(posts.text)).toEqual([
+      `https://terrakin.org/p/${kept.id}`,
+      `https://terrakin.org/p/${full.id}`,
+    ]);
     expect(posts.text).toMatch(LASTMOD);
     expect(posts.text).not.toContain(reply.id);
     expect(posts.text).not.toContain(gone.id);
@@ -413,9 +432,10 @@ describe("sitemaps", () => {
     sql.exec(
       `WITH RECURSIVE i(x) AS (SELECT 0 UNION ALL SELECT x + 1 FROM i WHERE x < ?)
        INSERT INTO posts (id, author, text, reply_to, created_at)
-       SELECT 'p_seed' || x, ?, 'hi', '', 1700000000000 FROM i`,
+       SELECT 'p_seed' || x, ?, ?, '', 1700000000000 FROM i`,
       SITEMAP_MAX_URLS,
       author,
+      FULL_TEXT,
     );
 
     const index = await call("GET", "/sitemap.xml");

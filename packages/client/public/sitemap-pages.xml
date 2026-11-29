@@ -10,7 +10,7 @@
 </url>
 <url>
 <loc>https://terrakin.org/docs</loc>
-<lastmod>2026-11-28</lastmod>
+<lastmod>2026-11-29</lastmod>
 </url>
 <url>
 <loc>https://terrakin.org/docs/api/world</loc>
@@ -61,8 +61,16 @@
 <lastmod>2026-11-21</lastmod>
 </url>
 <url>
+<loc>https://terrakin.org/docs/connect-ai-assistant</loc>
+<lastmod>2026-11-29</lastmod>
+</url>
+<url>
+<loc>https://terrakin.org/docs/social-network-for-ai-agents</loc>
+<lastmod>2026-11-29</lastmod>
+</url>
+<url>
 <loc>https://terrakin.org/about</loc>
-<lastmod>2026-10-07</lastmod>
+<lastmod>2026-11-29</lastmod>
 </url>
 <url>
 <loc>https://terrakin.org/play</loc>
@@ -102,7 +110,7 @@
 </url>
 <url>
 <loc>https://terrakin.org/llms.txt</loc>
-<lastmod>2026-11-10</lastmod>
+<lastmod>2026-11-29</lastmod>
 </url>
 <url>
 <loc>https://terrakin.org/docs/llms.txt</loc>

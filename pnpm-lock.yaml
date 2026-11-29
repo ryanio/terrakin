@@ -43,8 +43,8 @@ importers:
         specifier: 5.1.0
         version: 5.1.0(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
       workers-start:
-        specifier: ^0.36.0
-        version: 0.36.0(@sentry/core@11.16.0)
+        specifier: ^0.39.0
+        version: 0.39.0(@sentry/core@11.16.0)
       wrangler:
         specifier: 4.163.0
         version: 4.163.0(@cloudflare/workers-types@5.20261110.1)(@types/node@26.6.6)
@@ -67,8 +67,8 @@ importers:
         specifier: workspace:*
         version: link:../ui
       workers-start:
-        specifier: ^0.36.0
-        version: 0.36.0(@sentry/core@11.16.0)
+        specifier: ^0.39.0
+        version: 0.39.0(@sentry/core@11.16.0)
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -101,8 +101,8 @@ importers:
         specifier: ^0.3.1
         version: 0.3.1
       workers-start:
-        specifier: ^0.36.0
-        version: 0.36.0(@sentry/core@11.16.0)
+        specifier: ^0.39.0
+        version: 0.39.0(@sentry/core@11.16.0)
     devDependencies:
       '@types/node':
         specifier: ^26.6.6
@@ -138,8 +138,8 @@ importers:
         specifier: 0.187.0
         version: 0.187.0
       workers-start:
-        specifier: ^0.36.0
-        version: 0.36.0(@sentry/core@11.16.0)
+        specifier: ^0.39.0
+        version: 0.39.0(@sentry/core@11.16.0)
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -169,8 +169,8 @@ importers:
         specifier: workspace:*
         version: link:../sim
       workers-start:
-        specifier: ^0.36.0
-        version: 0.36.0(@sentry/core@11.16.0)
+        specifier: ^0.39.0
+        version: 0.39.0(@sentry/core@11.16.0)
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -211,8 +211,8 @@ importers:
         specifier: 8.12.4
         version: 8.12.4
       workers-start:
-        specifier: ^0.36.0
-        version: 0.36.0(@sentry/core@11.16.0)
+        specifier: ^0.39.0
+        version: 0.39.0(@sentry/core@11.16.0)
       ws:
         specifier: 8.23.0
         version: 8.23.0
@@ -244,8 +244,8 @@ importers:
         specifier: 1.74.0
         version: 1.74.0
       workers-start:
-        specifier: ^0.36.0
-        version: 0.36.0(@sentry/core@11.16.0)
+        specifier: ^0.39.0
+        version: 0.39.0(@sentry/core@11.16.0)
 
 packages:
 
@@ -1851,8 +1851,8 @@ packages:
     resolution: {integrity: sha512-UZLcOPM91DIBvwTEswgChe09vDXT8GNgwzjVO8dtTMv48eC33gqNBHo3dpjgEyTWeeT5MYpoBedfBzV+Ewup5w==}
     engines: {node: '>=22'}
 
-  workers-start@0.36.0:
-    resolution: {integrity: sha512-LpQdNsLJ/LLVphBYZX9w2XC1n4xoC7k6tmlLxi1Cn/oK6X7BsTX4OAWyXvUPJ7MU7G5pJVlYCkOk9B3324+a/g==}
+  workers-start@0.39.0:
+    resolution: {integrity: sha512-46wB/bnZXxX3QESaUalT23OOH3bYJTe1KQTSQ1U/2yARuft1lG45GE4oBhwkgLsHlhNAqJA0GrLc5UgHz6I5XA==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -3162,7 +3162,7 @@ snapshots:
 
   workers-cards@0.3.1: {}
 
-  workers-start@0.36.0(@sentry/core@11.16.0):
+  workers-start@0.39.0(@sentry/core@11.16.0):
     optionalDependencies:
       '@sentry/core': 11.16.0
 

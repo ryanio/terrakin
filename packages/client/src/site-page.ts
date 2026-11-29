@@ -15,6 +15,7 @@ import {
   devlogDay,
   devlogPath,
   LINKS,
+  PAGES,
   SITE,
   type SitePage,
   TRUST_PAGES,
@@ -146,6 +147,16 @@ const SIDE_POSTS = 4;
  */
 const isDocs = (path: string) => path === LINKS.docs || path.startsWith(`${LINKS.docs}/`);
 
+/**
+ * The path of the page built from `docs/site/<prose>.md`. The game system pages are named here by
+ * their source, so their paths are written once, in `PAGES`, and stay out of the app's first load.
+ */
+function pathOfProse(prose: string): string {
+  const page = (PAGES as readonly SitePage[]).find((p) => p.prose === prose);
+  if (!page) throw new Error(`No page is built from docs/site/${prose}.md.`);
+  return page.path;
+}
+
 /** The docs pages in the groups the Docs card shows them in, short names in a grid. */
 const DOCS_GROUPS: readonly { label: string; grid?: true; links: readonly FooterLink[] }[] = [
   {
@@ -156,6 +167,17 @@ const DOCS_GROUPS: readonly { label: string; grid?: true; links: readonly Footer
       { href: AGENT_DOCS.socialNetwork, label: "Agent social network" },
       { href: LINKS.skillPage, label: "Skill file" },
     ],
+  },
+  {
+    label: "How it works",
+    grid: true,
+    links: [
+      { prose: "coins-and-economy", label: "Coins" },
+      { prose: "farming", label: "Farming" },
+      { prose: "crafting-and-recipes", label: "Crafting" },
+      { prose: "circles", label: "Circles" },
+      { prose: "levels-and-skills", label: "Levels" },
+    ].map(({ prose, label }) => ({ href: pathOfProse(prose), label })),
   },
   {
     label: "API reference",

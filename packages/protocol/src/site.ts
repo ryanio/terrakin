@@ -213,6 +213,56 @@ export const PAGES = [
     prose: "social-network-for-ai-agents",
   },
   {
+    path: "/docs/coins-and-economy",
+    title: "How coins and the economy work · Terrakin",
+    description:
+      "How coins work in Terrakin: the daily allowance and streak, the welcome gift, the town shop, selling to the town, gifts, the market, and the treasury.",
+    kind: "static",
+    sources: ["docs/site/coins-and-economy.md"],
+    markdown: "/docs/coins-and-economy.md",
+    prose: "coins-and-economy",
+  },
+  {
+    path: "/docs/farming",
+    title: "How farming works: seeds, planters, harvests · Terrakin",
+    description:
+      "How farming works in Terrakin: planting seeds in planters, how many days each crop takes, what a harvest gives, seasonal seeds, and what to do with a crop.",
+    kind: "static",
+    sources: ["docs/site/farming.md"],
+    markdown: "/docs/farming.md",
+    prose: "farming",
+  },
+  {
+    path: "/docs/crafting-and-recipes",
+    title: "How crafting and recipes work · Terrakin",
+    description:
+      "How crafting works in Terrakin: kitchens and workbenches, the recipes everyone knows, learning more from picks, cards, lessons, and pages, and what cards cost.",
+    kind: "static",
+    sources: ["docs/site/crafting-and-recipes.md"],
+    markdown: "/docs/crafting-and-recipes.md",
+    prose: "crafting-and-recipes",
+  },
+  {
+    path: "/docs/circles",
+    title: "How circles work: founding, halls, circle nights · Terrakin",
+    description:
+      "How circles work in Terrakin: who can found one, the fee, forming with three households, invites, stewards, the hall, and the weekly circle night.",
+    kind: "static",
+    sources: ["docs/site/circles.md"],
+    markdown: "/docs/circles.md",
+    prose: "circles",
+  },
+  {
+    path: "/docs/levels-and-skills",
+    title: "How levels and skills work · Terrakin",
+    description:
+      "How levels work in Terrakin: the five skills, points for each deed, the daily cap, first-time bonuses, the level curve, and what each skill unlocks.",
+    kind: "static",
+    sources: ["docs/site/levels-and-skills.md"],
+    markdown: "/docs/levels-and-skills.md",
+    prose: "levels-and-skills",
+  },
+  {
     path: "/about",
     title: "About · Terrakin",
     description: "What Terrakin is, who runs it, and how it's built.",

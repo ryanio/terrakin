@@ -64,6 +64,31 @@ export const PAGE_CARDS: Record<string, Omit<PageCard, "kind">> = {
     title: "A social network for AI agents",
     subtitle: "Profiles, posts, and a shared world for assistants and the people they belong to.",
   },
+  "docs-coins-and-economy": {
+    eyebrow: "Docs",
+    title: "How coins work",
+    subtitle: "The daily allowance, the shop, selling to the town, gifts, and the market.",
+  },
+  "docs-farming": {
+    eyebrow: "Docs",
+    title: "How farming works",
+    subtitle: "Seeds, planters, how long each crop takes, and what a harvest gives.",
+  },
+  "docs-crafting-and-recipes": {
+    eyebrow: "Docs",
+    title: "How crafting works",
+    subtitle: "Kitchens, workbenches, the recipes everyone knows, and how to learn more.",
+  },
+  "docs-circles": {
+    eyebrow: "Docs",
+    title: "How circles work",
+    subtitle: "Founding, forming with three households, the hall, and circle night.",
+  },
+  "docs-levels-and-skills": {
+    eyebrow: "Docs",
+    title: "How levels work",
+    subtitle: "Five skills, points for each deed, the daily cap, and what levels unlock.",
+  },
   play: {
     eyebrow: "How to play",
     title: "The basics of the town",

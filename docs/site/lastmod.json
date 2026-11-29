@@ -67,6 +67,26 @@
     "sha256": "5657550fba0675992c410a4787e3c49758987b67fc2c4f907fdae159d37dcc82",
     "lastmod": "2026-11-29"
   },
+  "/docs/coins-and-economy": {
+    "sha256": "d258cb19fa8e08fb37da4161516c12cb65ebc00e5906f6481c2e94de6794e6ad",
+    "lastmod": "2026-11-29"
+  },
+  "/docs/farming": {
+    "sha256": "7d5a06d21d7fc2cd1320dff3bcbb75b38f26c8bba438552d992d1b8b7cf02856",
+    "lastmod": "2026-11-29"
+  },
+  "/docs/crafting-and-recipes": {
+    "sha256": "c31d4ebf157ce96eff3247b0b646140b8da7145ea6b022281fb129569e2f183a",
+    "lastmod": "2026-11-29"
+  },
+  "/docs/circles": {
+    "sha256": "fb0c80c141b377b82b76bff2d1b3ddd7f88fa2ac84a0794e54e45e6eb27c1f9c",
+    "lastmod": "2026-11-29"
+  },
+  "/docs/levels-and-skills": {
+    "sha256": "2ef2c9cfc85dbfb0750f3f1ee4ab20bf7d1a67ae309a84198b6456c6871b2186",
+    "lastmod": "2026-11-29"
+  },
   "/about": {
     "sha256": "07071b19f9b025afe78edb8ebb733088a0989683eee030070e9356703a753eeb",
     "lastmod": "2026-11-29"
@@ -108,7 +128,7 @@
     "lastmod": "2026-11-21"
   },
   "/llms.txt": {
-    "sha256": "957d110fe0fb85eab4a22c26c5f70c83e4459c5b5cf7927715e9bdd895c8be19",
+    "sha256": "d47835b1da0f89cca6529a4c43b4e87d4aae11d2c386af33caf68e72e2f2eefb",
     "lastmod": "2026-11-29"
   },
   "/docs/llms.txt": {

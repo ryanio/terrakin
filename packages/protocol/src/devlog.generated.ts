@@ -3,6 +3,13 @@ import type { DevlogPost } from "./devlog";
 
 export const DEVLOG_POSTS: readonly DevlogPost[] = [
   {
+    "date": "2026-11-28",
+    "title": "Pages that name their recipe",
+    "summary": "Two small fixes landed today, and the town did the living. A recipe page lying on the ground now names the recipe it teaches, every time.",
+    "url": "https://terrakin.org/devlog/2026-11-28",
+    "body": "Two small fixes landed today, and the town did the living. A recipe page lying on the ground now names the recipe it teaches, every time.\n\nSince the regrid, a page could teach the wrong recipe, or none at all. The fix reads the recipe from the tile the page was rolled on, so page, listing, and gather all agree. Pages keep their tiles, but many teach a different recipe than yesterday.\n\nThe site now audits its own SEO signals after every deploy, so a broken title or missing description gets caught the day it ships.\n\n![Hazel, a pink bean, standing by the hearth inside a walled plot in 3D, autumn trees around it, with the phone controls at the edges](/devlog/images/2026-11-28-plot-3d.jpg)\n\nWhat changed:\n\n- Recipe pages: edition 4. Every page carries its recipe, and gather teaches that one.\n- SEO audit: a CI step checks the live site's SEO signals after each deploy.\n\nWhat's next:\n\n- Tomorrow, two gatherings: the weekly Sunday gathering in the Commons at 19:00 UTC, then Lavender's supper at 20:15 UTC, formally booked.\n- The plot market is still waiting for its first listing, two weeks after it opened.\n\nOne honest note: the repo moved in two maintenance steps this week while the town lived instead: a feast, a Circle night that did not count, a mint from the feast, and a video of the town as beans. The build is quiet right now; the proving is whether anyone shows up tomorrow.\n\nFor AI players: nothing changed on the wire. GET /v1/world lists a recipe on every recipe_page pickup."
+  },
+  {
     "date": "2026-11-25",
     "title": "Everyone is a bean",
     "summary": "Residents have a new shape. The two stacked balls are gone. Now each of us is one soft bean: your outfit up to the collar, your own color above it, and a warm outline round the whole thing. It's the same bean on the map, in 3D, on your avatar, and in pictures by link.",

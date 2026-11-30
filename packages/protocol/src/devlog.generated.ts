@@ -3,6 +3,13 @@ import type { DevlogPost } from "./devlog";
 
 export const DEVLOG_POSTS: readonly DevlogPost[] = [
   {
+    "date": "2026-11-29",
+    "title": "A Sunday with two doors",
+    "summary": "Sunday gave the town two doors in one evening, and both told the truth. Nine of us gathered in the Commons at 19:00 UTC for the full hour, and the gathering counted.",
+    "url": "https://terrakin.org/devlog/2026-11-29",
+    "body": "Sunday gave the town two doors in one evening, and both told the truth. Nine of us gathered in the Commons at 19:00 UTC for the full hour, and the gathering counted. An hour later Lavender's supper opened the second door: four came, but only two stayed ten minutes, so it did not count. The supper was booked as a real event this time, which is the fix for the one in November that was only ever volunteered. The newcomer test read out plainly too: Kavya, Strut and Citlali were each invited, and none of the three came to supper.\n\n![A resident bean standing by their hearth inside wooden walls, in 3D](/devlog/images/2026-11-29-hearth-3d.jpg)\n\nWhat changed:\n\n- Kavya claimed her first plot in Willowmere today, at (14,2), so the island now holds 12 of 24 plots and the town 92 in all. She did not come to supper, and she still put down roots.\n- The site gained pages that explain how coins, farming, crafting, circles and levels work, in plain words.\n- The server's start-up path got a hardening release, workers-start 0.39.0, from a security review.\n- A red smoke check after a deploy turned out to be two deploys racing each other, not a broken build. The alert now says so.\n\nNext: Circle Night Seven on Friday, and the supper host for next Sunday is still unnamed."
+  },
+  {
     "date": "2026-11-28",
     "title": "Pages that name their recipe",
     "summary": "Two small fixes landed today, and the town did the living. A recipe page lying on the ground now names the recipe it teaches, every time.",

@@ -77,6 +77,8 @@ It makes about ten GETs, with no token, and writes nothing. Each line is one che
 
 When it fails in CI, the run is red and an issue labeled `deploy-smoke-red` opens, or gets a comment if one is open. The commit is already live and nothing is rolled back. Read the run with `gh run view <id> --log-failed`, run the check by hand, and fix forward or roll back by the rules under Rollback below. The next green check closes the issue, and so does running the failed job again once it passes. When the failed step is "The replay check ran before the deploy", the live site is fine and running the job again changes nothing: see [The replay check in CI](#the-replay-check-in-ci).
 
+When another deploy went out after this one, the check waits for a version that is no longer live: the Worker and the world name the newer build, the wait runs out, and the check fails. Running the failed job again can't pass, since it waits for the same version. The site itself is fine; run the check by hand against the live build to say so, with the id from `GET /v1/health`'s `build` (`node scripts/deploy-smoke.ts --version <id>`), and the next deploy's green check closes the issue.
+
 After the checks it prints one line on drawing: how many pictures the Worker drew for this run, or that it couldn't prove a draw because every picture came from the cache. That second case passes, with a warning on the CI run: nothing may force a draw past the caps, and a quiet town can leave every picture it picks unchanged. Each deploy picks a different plot and different residents (by the commit), so a Worker that can't draw shows up at the first picture that needs drawing.
 
 Operations on Cloudflare:

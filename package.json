@@ -43,17 +43,17 @@
     "cf:deploy": "pnpm build && node scripts/deploy.ts"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.8",
-    "@cloudflare/workers-types": "5.20261110.1",
+    "@biomejs/biome": "2.6.10",
+    "@cloudflare/workers-types": "5.20261207.1",
     "@fontsource/fraunces": "5.3.0",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "@resvg/resvg-js": "2.6.2",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "doc-refs": "^0.1.0",
-    "knip": "6.44.2",
+    "knip": "6.53.0",
     "typescript": "7.0.2",
-    "vitest": "5.1.0",
+    "vitest": "5.1.2",
     "workers-start": "^0.39.0",
-    "wrangler": "4.163.0"
+    "wrangler": "4.172.0"
   }
 }

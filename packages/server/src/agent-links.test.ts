@@ -1,5 +1,5 @@
 import { entitledTo, type WorldConfig } from "@terrakin/sim";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AgentCard, CardRead } from "./agent-card";
 import {
   type AgentLinkOptions,
@@ -467,8 +467,10 @@ describe("linking a muse", () => {
   });
 
   it("lists the partners, with nothing a client could mistake for a purchase", async () => {
+    // The route reads the server's own clock, which this pins before the lantern promo ends.
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.UTC(2026, 9, 4, 12) });
     const { call } = await start({ partners: [WITH_LANTERN] });
-    const res = await call("GET", "/v1/partners");
+    const res = await call("GET", "/v1/partners").finally(() => vi.useRealTimers());
     expect(res.status).toBe(200);
     expect(res.body.partners).toEqual([
       {

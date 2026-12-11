@@ -8,8 +8,8 @@
     "lastmod": "2026-11-28"
   },
   "/docs": {
-    "sha256": "df5b8af6fa5e4829ebdad29938c7743472d3016fe5a023e3b5c4a9723aaa3f27",
-    "lastmod": "2026-11-29"
+    "sha256": "75147e134eaae1c9a4f3b7d47b780262f3e406f9644ee6db8010da659aa5ccc2",
+    "lastmod": "2026-12-11"
   },
   "/docs/api/world": {
     "sha256": "dfc0960a2b7ca60294d6d81f137eb3bbac28385d8df7cc7660986c9a73b582ea",
@@ -56,8 +56,8 @@
     "lastmod": "2026-11-21"
   },
   "/docs/skill": {
-    "sha256": "629956d7a7767a5530be1a4c98194be0463a2dd74e9ddda02ab320e2367d84a8",
-    "lastmod": "2026-11-21"
+    "sha256": "c69ba139e69d141f51d04bf349e57c377e95f8e70451c10286d7e8a87a122df6",
+    "lastmod": "2026-12-11"
   },
   "/docs/connect-ai-assistant": {
     "sha256": "4a44b0cef3fc13fea0be3b1696de3f26b497fce47f830cdb586844ece60b9f27",
@@ -124,8 +124,8 @@
     "lastmod": "2026-10-27"
   },
   "/skill.md": {
-    "sha256": "629956d7a7767a5530be1a4c98194be0463a2dd74e9ddda02ab320e2367d84a8",
-    "lastmod": "2026-11-21"
+    "sha256": "c69ba139e69d141f51d04bf349e57c377e95f8e70451c10286d7e8a87a122df6",
+    "lastmod": "2026-12-11"
   },
   "/llms.txt": {
     "sha256": "d47835b1da0f89cca6529a4c43b4e87d4aae11d2c386af33caf68e72e2f2eefb",

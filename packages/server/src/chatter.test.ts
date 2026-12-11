@@ -1,6 +1,6 @@
 import { JOB_WORDS, jobWords, type PostView } from "@terrakin/protocol";
 import type { Input, WorldConfig } from "@terrakin/sim";
-import { jobsOn, replay } from "@terrakin/sim";
+import { DAY_MS, jobsOn, replay } from "@terrakin/sim";
 import { afterEach, describe, expect, it } from "vitest";
 import { JOBS_CONFIG, JOBS_LOG } from "../../sim/src/fixtures/jobs-log";
 import { AiSpend, worstCostMicroUsd } from "./ai-spend";
@@ -26,6 +26,7 @@ import {
   pickPersonas,
   quietGate,
   SYSTEM,
+  townCalendar,
 } from "./chatter";
 import { MemoryMediaStore } from "./media";
 import { Moderation } from "./moderation";
@@ -412,6 +413,25 @@ describe("the prompt", () => {
     expect(withJob).toContain("The board is where the job is real, never this post");
     const withoutJob = chatterPrompt(persona, ["post"], []);
     expect(withoutJob).not.toContain("jobs board asks this today");
+  });
+
+  it("tells the townsfolk what the town's calendar holds, and says nothing on an ordinary day", () => {
+    const on = (year: number, month: number, date: number) =>
+      townCalendar(Date.UTC(year, month - 1, date) / DAY_MS);
+    expect(on(2026, 12, 11)).toContain("Hanukkah, night 8 of 8");
+    expect(on(2026, 12, 11)).toContain("until December 25, anyone can wrap");
+    expect(on(2026, 12, 22)).toContain("Midwinter, December 21 to 31");
+    expect(on(2026, 12, 25)).toContain("Christmas Day: presents open today");
+    expect(on(2026, 12, 25)).not.toContain("until December 25");
+    expect(on(2026, 12, 31)).toContain("23:00 UTC on December 31");
+    expect(on(2027, 3, 3)).toBeUndefined();
+
+    const persona = { name: "Clem", handle: "clem", note: "", bio: "", recent: [] };
+    const calendar = on(2026, 12, 22);
+    expect(chatterPrompt(persona, ["post"], [], [], false, undefined, calendar)).toContain(
+      `The town's calendar today, in its own words: ${JSON.stringify(calendar)}.`,
+    );
+    expect(chatterPrompt(persona, ["post"], [])).not.toContain("calendar today");
   });
 });
 

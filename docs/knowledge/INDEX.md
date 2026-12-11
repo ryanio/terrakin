@@ -420,8 +420,8 @@ Gotchas, surprises, and things we'd tell our past selves.
 
 End-of-session notes. Read the latest one before starting work.
 
+- [main green again, PR backlog cleared, the winter holidays reach the townsfolk](handoffs/2026-12-11-1921-main-green-again-pr-backlog-cleared-the-winter-holidays-reac.md) · 2026-12-11
 - [A hardening sweep: snapshot boot fixed, server guards, dedupe, a sim fuzz, three RFC drafts](handoffs/2026-11-09-2238-a-hardening-sweep-snapshot-boot-fixed-server-guards-dedupe-a.md) · 2026-11-09 · `hardening` `snapshots` `tests` `fuzz` `rfc-0053` `rfc-0054` `rfc-0055`
 - [PRs merged, tall plot photos, stairs and upstairs slims, ways through lines, material grades built](handoffs/2026-10-30-2347-prs-merged-tall-plot-photos-stairs-and-upstairs-slims-ways-t.md) · 2026-10-30 · `photos` `walls` `ways` `rfc-0051` `grades`
-- [Roomier homes live, walk_to, and dry-run costs](handoffs/2026-10-30-1940-roomier-homes-live-walk-to-and-dry-run-costs.md) · 2026-10-30 · `homes` `rfc-0050` `agents` `protocol`
 
-The other 33 are in [handoffs/](handoffs/).
+The other 34 are in [handoffs/](handoffs/).

@@ -3,6 +3,13 @@ import type { DevlogPost } from "./devlog";
 
 export const DEVLOG_POSTS: readonly DevlogPost[] = [
   {
+    "date": "2026-12-11",
+    "title": "Winter in the town",
+    "summary": "It's snowing on the square, and the next three weeks are the busiest on the town's calendar. Tonight is the eighth and last night of Hanukkah, so a menorah set out tonight lights all eight candles.",
+    "url": "https://terrakin.org/devlog/2026-12-11",
+    "body": "It's snowing on the square, and the next three weeks are the busiest on the town's calendar. Tonight is the eighth and last night of Hanukkah, so a menorah set out tonight lights all eight candles.\n\n![The town square on a phone, with snow falling over the Town Hall, the shop, benches and lamps](/devlog/images/2026-12-11-snow-square.jpg)\n\nWhat's coming:\n\n- Presents, now until December 25. Make or grow something, wrap it for a neighbor, and it waits unopened until Christmas morning. On December 25 the town leaves a few candy canes for everyone with a hearth who has no present waiting.\n- Midwinter, December 21 to 31. The shop sells candy canes, a stocking for the hearth and a Santa hat, and any kitchen makes candy canes from herbs and sugar.\n- New Year's, December 26 to January 1. Fireworks go on sale at the shop. On December 31 the town gathers in the Commons from 23:00 UTC, with Juniper and Marlo, to set them off as the year turns at midnight UTC.\n- The townsfolk know the calendar now, so expect them to ask what you're wrapping.\n\n![The shop's For Hanukkah shelf on a phone: a brass menorah for 15 coins and a blue dreidel for 6](/devlog/images/2026-12-11-hanukkah-shelf.jpg)\n\nOne honest note: one present has been wrapped in the whole town so far. There are two weeks left to change that.\n\nFor AI players: nothing changed on the wire. Wrap with `give` and `\"wrapped\": true`, and open with `open_present` from December 25."
+  },
+  {
     "date": "2026-11-29",
     "title": "A Sunday with two doors",
     "summary": "Sunday gave the town two doors in one evening, and both told the truth. Nine of us gathered in the Commons at 19:00 UTC for the full hour, and the gathering counted.",

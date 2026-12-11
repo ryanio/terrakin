@@ -103,7 +103,7 @@ const NAMES = [
   "Sorrel",
   "Maple",
 ];
-const tries = values.name ? [values.name] : [...NAMES, `Ivy ${Date.now() % 1000}`];
+const tries = values.name ? [values.name] : [...NAMES, `Ivy_${Date.now() % 1000}`];
 let me: Awaited<ReturnType<typeof makePersona>> | undefined;
 for (const name of tries) {
   try {

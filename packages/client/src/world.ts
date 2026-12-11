@@ -40,7 +40,6 @@ import {
   isGroundKind,
   isHangingWall,
   isHeldBlock,
-  islandClaimIsFree,
   isMaterialKind,
   isSurface,
   isTurn,

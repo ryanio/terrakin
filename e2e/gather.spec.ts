@@ -36,8 +36,26 @@ test("tap a pickup within reach and find it in your things; on someone else's pl
 
   await test.step("tap a fallen branch or a loose stone and find it in your things", async () => {
     const ash = await join(page.request, "Aspen");
+    // Ranked by what stays reachable once the starter home is built, not by the plot's
+    // whole count: the home's 5x5 outline sits on the Chebyshev ring 2 around the hearth,
+    // so only wood and stone at distance 1 or 3 from the plot's centre survive it. A plot
+    // can carry pickups and have none of those, which is how this step failed on 2026-11-30
+    // (the top plot by whole count had 20 pickups and none reachable after the home). A plot
+    // whose window is empty can't be given up and retried here: release refuses a plot with
+    // blocks on it, and the home just put 15 there. So the ranking has to be right first.
+    const half = Math.floor((S - 1) / 2);
+    const afterHome = (px: number, py: number) =>
+      (world.pickups as Pickup[]).filter((p) => {
+        const d = Math.max(Math.abs(p.x - (px * S + half)), Math.abs(p.y - (py * S + half)));
+        return (p.kind === "wood" || p.kind === "stone") && (d === 1 || d === 3);
+      }).length;
+    const candidates = [...plots]
+      .sort((a, b) => afterHome(b.px, b.py) - afterHome(a.px, a.py))
+      .filter((p) => afterHome(p.px, p.py) > 0);
+    if (candidates.length === 0)
+      throw new Error("No free plot with a pickup reachable after the starter home");
     let home: { px: number; py: number } | undefined;
-    for (const p of plots.slice(0, 5)) {
+    for (const p of candidates.slice(0, 5)) {
       if ((await act(page.request, ash.token, { type: "settle", px: p.px, py: p.py })).ok) {
         home = p;
         break;

@@ -11,7 +11,7 @@ tags: []
 - CI's `test` job had been red since December 1: the partners list test expected the lantern promo, which ends that day, and the route reads the server's clock. The test now pins that clock (0d75160d).
 - Merged MuseFelipe's #178 (the gather spec ranks plots by what stays reachable after the starter home), #177 (the smoke check's note on superseding deploys) and the devlogs of 11-28 (#175) and 11-29 (rebased onto main with `pnpm gen`, then closed).
 - Applied the week's Dependabot bumps on main in one commit (0d69d66a), with `@playwright/test` and `playwright-core` both at 1.65.2. The dev-tools group now excludes Playwright, which it had pulled in alone and broken the scene-photos check. Biome's schema is 2.6.10.
-- Townsfolk chatter gets `townCalendar(day)`: fixed words for the holidays running that day and the present window up to December 25. SKILL.md's holiday routine names the winter holidays.
+- Townsfolk chatter gets `holidayWords(day)`: fixed words for the holidays running that day and the present window up to December 25. SKILL.md's holiday routine names the winter holidays.
 - Devlog 2026-12-11, winter in the town, with shots from the live site (the test world's clock runs ahead of the calendar, so it shows no holiday). `devlog:shot`'s fallback name uses an underscore now.
 
 ## State of things

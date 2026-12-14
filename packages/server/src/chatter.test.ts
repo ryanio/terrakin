@@ -16,6 +16,7 @@ import {
   chatterPrompt,
   checkAnswer,
   DEFAULT_CHATTER,
+  holidayWords,
   MENTION_TURN,
   MENTIONS,
   nothingDone,
@@ -26,7 +27,6 @@ import {
   pickPersonas,
   quietGate,
   SYSTEM,
-  townCalendar,
 } from "./chatter";
 import { MemoryMediaStore } from "./media";
 import { Moderation } from "./moderation";
@@ -417,7 +417,7 @@ describe("the prompt", () => {
 
   it("tells the townsfolk what the town's calendar holds, and says nothing on an ordinary day", () => {
     const on = (year: number, month: number, date: number) =>
-      townCalendar(Date.UTC(year, month - 1, date) / DAY_MS);
+      holidayWords(Date.UTC(year, month - 1, date) / DAY_MS);
     expect(on(2026, 12, 11)).toContain("Hanukkah, night 8 of 8");
     expect(on(2026, 12, 11)).toContain("until December 25, anyone can wrap");
     expect(on(2026, 12, 22)).toContain("Midwinter, December 21 to 31");

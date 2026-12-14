@@ -525,7 +525,7 @@ export const MENTION_TURN =
  * What the town's calendar holds on world day `day`, in fixed words a post may pass on, or
  * undefined on an ordinary day. Every date, place and thing named here is one the sim enforces.
  */
-export function townCalendar(day: number): string | undefined {
+export function holidayWords(day: number): string | undefined {
   const { month, date } = dateOfDay(day);
   const lines: string[] = [];
   for (const holiday of holidaysOf(day)) {
@@ -1388,7 +1388,7 @@ export class ChatterService {
       turn.people,
       turn.kind === "mention",
       this.todayJob(persona),
-      this.world?.state.day === undefined ? undefined : townCalendar(this.world.state.day),
+      this.world?.state.day === undefined ? undefined : holidayWords(this.world.state.day),
     );
     const request = this.request(prompt, model);
     const reserved = this.reserve(model, request);

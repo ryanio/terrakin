@@ -21,7 +21,10 @@ const fixtures: Fixture[] = await Promise.all(
     .filter((file) => file.endsWith("-log.ts"))
     .sort()
     .map(async (file) => {
-      const mod = (await import(`./fixtures/${file}`)) as Record<string, unknown>;
+      const mod = (await import(`./fixtures/${file.slice(0, -"-log.ts".length)}-log.ts`)) as Record<
+        string,
+        unknown
+      >;
       const logName = Object.keys(mod).find((key) => key.endsWith("_LOG"));
       if (!logName) throw new Error(`${file} exports no _LOG`);
       const config = mod[logName.replace(/_LOG$/, "_CONFIG")] as WorldConfig | undefined;

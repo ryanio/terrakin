@@ -244,7 +244,10 @@ describe("with one plot a resident, a household only ever clears a plot (decisio
     const added: string[] = [];
     const cleared: string[] = [];
     for (const file of files.sort()) {
-      const mod = (await import(`./fixtures/${file}`)) as Record<string, unknown>;
+      const mod = (await import(`./fixtures/${file.slice(0, -"-log.ts".length)}-log.ts`)) as Record<
+        string,
+        unknown
+      >;
       const name = Object.keys(mod).find((key) => key.endsWith("_LOG")) as string;
       const config = mod[name.replace(/_LOG$/, "_CONFIG")] as WorldConfig;
       const state = replay(config, mod[name] as Input[]);

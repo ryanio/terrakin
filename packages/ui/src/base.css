@@ -1621,6 +1621,12 @@ a.menu-item {
   font-variant-numeric: tabular-nums;
 }
 
+/* A line holding a person link stays short and draws the avatar's ring past its edge, so it isn't clamped. */
+.item-row-line:has(.person-link) {
+  display: block;
+  overflow: visible;
+}
+
 /*
  * linkTabs (ui.ts): a switch between sibling pages (links) or panels on one page (buttons), the
  * current one raised on paper. Each tab takes an equal share of the row.

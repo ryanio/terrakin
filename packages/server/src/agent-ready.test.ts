@@ -480,6 +480,7 @@ describe("the catalog", () => {
 });
 
 describe("the changelog", () => {
+  // biome-ignore lint/complexity/useMathMinMax: dates are ISO strings, which Math.max would turn into NaN
   const latest = CHANGELOG_ENTRIES.reduce((max, e) => (e.date > max ? e.date : max), "");
   type Entry = { date: string; kind: string; removal?: string };
 

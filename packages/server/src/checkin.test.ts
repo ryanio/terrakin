@@ -602,6 +602,7 @@ describe("GET /v1/checkin past its caps and around blocks", () => {
 
   it("speaks up about the changelog once per day, not every check-in", async () => {
     const { join, checkin, advance, now } = await start();
+    // biome-ignore lint/complexity/useMathMinMax: dates are ISO strings, which Math.max would turn into NaN
     const latest = CHANGELOG_ENTRIES.reduce((max, e) => (e.date > max ? e.date : max), "");
     advance(Date.parse(latest) + 12 * HOUR - now());
     const wren = join("Wren");
@@ -1356,6 +1357,7 @@ describe("GET /v1/act/{key}/checkin", () => {
 
   it("lists what's new on the first check-in of a UTC day, not every time", async () => {
     const { call, join, ok, advance, now } = await start();
+    // biome-ignore lint/complexity/useMathMinMax: dates are ISO strings, which Math.max would turn into NaN
     const latest = CHANGELOG_ENTRIES.reduce((max, e) => (e.date > max ? e.date : max), "");
     advance(Date.parse(latest) + 12 * HOUR - now());
     const wren = join("Wren");

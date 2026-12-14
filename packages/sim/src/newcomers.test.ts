@@ -16,6 +16,7 @@ function newcomersDay(joins: number) {
   for (let i = 0; i < joins; i++) {
     const text = `r_${((i * 7919) % joins).toString(36).padStart(6, "0")}`;
     ids.push(text);
+    // biome-ignore lint/complexity/noCommaOperator: counts each time the id is read, then hands it over
     const id = { [Symbol.toPrimitive]: () => (work++, text) } as unknown as ResidentId;
     markNewcomer(state, id);
     if (i % 10 === 0) markNewcomer(state, id);

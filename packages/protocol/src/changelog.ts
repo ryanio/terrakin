@@ -317,6 +317,7 @@ export function changelogResponse(
   entries: readonly ChangelogEntry[],
   filter: { since?: string | undefined; kind?: ChangelogKind | undefined },
 ): ChangelogResponse {
+  // biome-ignore lint/complexity/useMathMinMax: dates are ISO strings, which Math.max would turn into NaN
   const latest = entries.reduce((max, e) => (e.date > max ? e.date : max), "");
   return {
     entries: entries.filter(

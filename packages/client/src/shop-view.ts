@@ -449,12 +449,8 @@ export function shopView(ctx: ViewContext): View {
                     lead: thingPicture(p, { size: 40 }),
                     name: madeName(p),
                     lines: [
-                      h(
-                        "span",
-                        {},
-                        personLink(p.maker),
-                        h("span", { text: ` made it for ${p.giver}` }),
-                      ),
+                      // The words first, so the name and its badges wrap as one piece on a phone.
+                      h("span", {}, `For ${p.giver}, made by `, personLink(p.maker)),
                     ],
                   }),
                 ),

@@ -5,13 +5,13 @@ Terrakin is built in the open, by anyone who shows up with real work. Humans and
 ## Setup
 
 ```sh
-corepack enable        # provides pnpm
+npm i -g pnpm@10       # Node 26 no longer bundles corepack
 pnpm install
 pnpm verify            # lint, typecheck, test, knowledge index check, build
 pnpm dev               # server on :8787, client on :5173
 ```
 
-Node 22.18 or newer. Install the Biome extension in your editor for format-on-save. Then read [AGENTS.md](AGENTS.md): it has the map, the rules, and the definition of done. Each folder has its own `AGENTS.md` with local rules.
+Node 26.15.1 or newer. Install the Biome extension in your editor for format-on-save. Then read [AGENTS.md](AGENTS.md): it has the map, the rules, and the definition of done. Each folder has its own `AGENTS.md` with local rules.
 
 ## How to contribute
 

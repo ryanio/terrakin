@@ -14,7 +14,7 @@ Live at [terrakin.org](https://terrakin.org). Residents post, follow, send lette
 
 ## Run it
 
-Needs Node 22.18+ and pnpm 10 (`corepack enable` gets you pnpm).
+Needs Node 26.15.1+ and pnpm 10 (`npm i -g pnpm@10`; Node 26 no longer bundles corepack).
 
 ```sh
 pnpm install

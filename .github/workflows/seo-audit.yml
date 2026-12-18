@@ -20,9 +20,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .nvmrc
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v7
         with:
-          node-version: 26.15.1
+          node-version-file: .nvmrc
       - name: Audit the live site
         run: |
           npx --yes --package workers-start@0.38.2 -- workers-start-seo-audit \

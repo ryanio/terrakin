@@ -18,7 +18,7 @@
     "@terrakin/protocol": "workspace:*",
     "@terrakin/sim": "workspace:*",
     "@terrakin/ui": "workspace:*",
-    "playwright-core": "1.65.2",
+    "playwright-core": "1.66.0",
     "tsx": "4.23.15",
     "undici": "8.14.1",
     "workers-start": "^0.39.0",

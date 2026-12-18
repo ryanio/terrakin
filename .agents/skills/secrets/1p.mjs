@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generated from ryanio/op-secrets lib/1p.mjs (0735754, body 04cc12c0daaa). Edit it there and run `node sync.mjs`; changes made here are overwritten.
+// Generated from ryanio/op-secrets lib/1p.mjs (2f5610f, body 072d93baa443). Edit it there and run `node sync.mjs`; changes made here are overwritten.
 /**
  * 1Password wrapper for this repo's vault (`vault` in secrets.config.json). One
  * entry point so callers never pick
@@ -16,7 +16,7 @@
  *     or dies with `No accounts configured`. The SDK talks to the API directly,
  *     so a read cannot prompt, cannot wedge on a group container the desktop app
  *     just updated, and cannot leak an `op daemon`.
- *   - Writes (set, create, delete): always DROP the service token first (it is
+ *   - Writes (set, create, put, delete, share): always DROP the service token first (it is
  *     read-only and would otherwise fail silently with exit 0), so the
  *     1Password desktop app prompts for personal approval. Approve it on the
  *     host machine; the write blocks until you do. Writes are the one case where
@@ -35,7 +35,7 @@
 import { execSync, spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { reconcileSecrets } from './declared-secrets.mjs'
 import {
 	envTplRefs,
@@ -73,9 +73,9 @@ const READ_CMDS = new Set(['run', 'get', 'read', 'list', 'fields', 'env', 'audit
 const ENV_TPL_LINE_RE = /^([A-Z_][A-Z0-9_]*)=(op:\/\/.+)$/
 const ENV_LINE_RE = /^([A-Z_][A-Z0-9_]*)=(.*)$/
 
-/** KEY=value pairs from a file under the repo root, blank values skipped. */
+/** KEY=value pairs from a file (absolute, or relative to the repo root), blank values skipped. */
 function readEnvFile(file) {
-	const path = join(ROOT, file)
+	const path = resolve(ROOT, file)
 	const values = {}
 	if (!existsSync(path)) {
 		return values
@@ -551,30 +551,163 @@ function cmdPut(item, from, args) {
 	if (keys.length === 0) {
 		fail('put <item> --from <envfile> KEY1 [KEY2...] [--text name=value]')
 	}
+	const values = valuesFrom('put', from, keys)
+	createFromTemplate(item, [
+		...keys.map((k) => ({ id: k, label: k, type: 'CONCEALED', value: values[k] })),
+		...text,
+	])
+	console.log(`Created ${item} (${[...keys, ...text.map((t) => t.id)].join(', ')})`)
+}
+
+/** The values of `keys` in an env file, or exit naming the file or keys that are missing. */
+function valuesFrom(command, from, keys) {
+	if (!existsSync(resolve(ROOT, from))) {
+		console.error(`1p ${command}: no file at ${resolve(ROOT, from)}`)
+		process.exit(1)
+	}
 	const values = readEnvFile(from)
 	const missing = keys.filter((k) => !values[k])
 	if (missing.length > 0) {
-		console.error(`1p put: not found in ${from}: ${missing.join(', ')}`)
+		console.error(`1p ${command}: not found in ${from}: ${missing.join(', ')}`)
 		process.exit(1)
 	}
-	const template = {
-		title: item,
-		category: 'SECURE_NOTE',
-		fields: [
-			...keys.map((k) => ({ id: k, label: k, type: 'CONCEALED', value: values[k] })),
-			...text,
-		],
-	}
+	return values
+}
+
+/**
+ * Create a Secure Note from a template file, 0600 in a 0700 directory, removed
+ * afterwards, so no value reaches op's argv.
+ */
+function createFromTemplate(item, fields) {
 	announceWrite('Create', item)
 	const dir = mkdtempSync(join(tmpdir(), '1p-put-'))
 	const file = join(dir, 'item.json')
 	try {
-		writeFileSync(file, JSON.stringify(template), { mode: 0o600 })
+		writeFileSync(file, JSON.stringify({ title: item, category: 'SECURE_NOTE', fields }), {
+			mode: 0o600,
+		})
 		opWrite(['item', 'create', '--vault', WRITE_VAULT, `--template=${file}`], { quiet: true })
 	} finally {
 		rmSync(dir, { force: true, recursive: true })
 	}
-	console.log(`Created ${item} (${[...keys, ...text.map((t) => t.id)].join(', ')})`)
+}
+
+// --- sharing ---------------------------------------------------------------
+
+const SHARE_USAGE = 'share <item> --emails a@b.com[,c@d.com] [--expires-in 7d]'
+const SHARE_NOTE_USAGE =
+	'share-note <title> --from <envfile> KEY1 [KEY2...] --emails a@b.com[,c@d.com] [--expires-in 7d]'
+
+/** Pull `--emails` and `--expires-in` out of args; the rest come back in order. */
+function parseShareFlags(args, usage) {
+	const rest = []
+	let emails = []
+	let expiresIn = '7d'
+	const it = args[Symbol.iterator]()
+	for (const arg of it) {
+		if (arg === '--emails') {
+			emails = (it.next().value ?? '')
+				.split(',')
+				.map((s) => s.trim())
+				.filter(Boolean)
+		} else if (arg === '--expires-in') {
+			expiresIn = it.next().value ?? ''
+		} else {
+			rest.push(arg)
+		}
+	}
+	if (emails.length === 0 || emails.some((e) => !e.includes('@')) || !expiresIn) {
+		fail(usage)
+	}
+	return { emails, expiresIn, rest }
+}
+
+/** Vault items whose title or id is `ref`, over the SDK (a read: no prompt). */
+async function itemsMatching(ref) {
+	const client = await getClient()
+	const found = []
+	for await (const overview of await client.items.list(await resolveVaultId())) {
+		if (overview.title === ref || overview.id === ref) {
+			found.push(overview)
+		}
+	}
+	return found
+}
+
+/** `op item share` prints the link on stdout. */
+function shareItem(item, emails, expiresIn) {
+	console.error(`Share ${item} with ${emails.join(', ')}, link expires in ${expiresIn}.`)
+	opWrite([
+		'item',
+		'share',
+		item,
+		'--vault',
+		WRITE_VAULT,
+		'--emails',
+		emails.join(','),
+		'--expires-in',
+		expiresIn,
+	])
+}
+
+/**
+ * Share an existing item by an expiring link that only these addresses can open.
+ * 1Password cannot share Document items, so those are refused here rather than
+ * by an op error after the approval prompt.
+ */
+async function cmdShare(args) {
+	const { emails, expiresIn, rest } = parseShareFlags(args, SHARE_USAGE)
+	if (rest.length !== 1) {
+		fail(SHARE_USAGE)
+	}
+	const [item] = rest
+	const found = await itemsMatching(item)
+	if (found.length === 0) {
+		console.error(`1p share: no item titled "${item}" in the ${VAULT} vault`)
+		process.exit(1)
+	}
+	if (found.length > 1) {
+		console.error(
+			`1p share: ${found.length} items match "${item}"; share one by id (1p.mjs list --ids)`
+		)
+		process.exit(1)
+	}
+	if (String(found[0].category).toLowerCase() === 'document') {
+		console.error(
+			`1p share: "${item}" is a Document item, and 1Password can't share Document items. ` +
+				'Put the values in a Secure Note instead (share-note).'
+		)
+		process.exit(1)
+	}
+	ensureOpSignedIn()
+	shareItem(found[0].id, emails, expiresIn)
+}
+
+/**
+ * Make a Secure Note of concealed fields from an env file's values, then share
+ * it. Refuses a title the vault already holds: a second item with the same
+ * title breaks every op:// ref to the first.
+ */
+async function cmdShareNote(args) {
+	const { emails, expiresIn, rest } = parseShareFlags(args, SHARE_NOTE_USAGE)
+	const [title, flag, from, ...keys] = rest
+	if (!title || flag !== '--from' || !from || keys.length === 0) {
+		fail(SHARE_NOTE_USAGE)
+	}
+	const values = valuesFrom('share-note', from, keys)
+	if ((await itemsMatching(title)).length > 0) {
+		console.error(
+			`1p share-note: the ${VAULT} vault already has an item titled "${title}". ` +
+				'Pick a new title, or share that item with `1p.mjs share`.'
+		)
+		process.exit(1)
+	}
+	createFromTemplate(
+		title,
+		keys.map((k) => ({ id: k, label: k, type: 'CONCEALED', value: values[k] }))
+	)
+	console.error(`Created ${title} (${keys.join(', ')})`)
+	shareItem(title, emails, expiresIn)
 }
 
 /**
@@ -670,14 +803,19 @@ function dispatchRead() {
 	}
 }
 
-if (READ_CMDS.has(cmd)) {
-	Promise.resolve(dispatchRead()).catch((err) => {
+/** Run an async command, printing a failure as one line instead of a stack trace. */
+function settle(promise) {
+	Promise.resolve(promise).catch((err) => {
 		console.error(`1p ${cmd}: ${String(err instanceof Error ? err.message : err)}`)
 		if (isRateLimit(err)) {
 			console.error(failureAdvice(true))
 		}
 		process.exit(1)
 	})
+}
+
+if (READ_CMDS.has(cmd)) {
+	settle(dispatchRead())
 }
 
 switch (cmd) {
@@ -719,6 +857,12 @@ switch (cmd) {
 		}
 		cmdDeleteItem(args[0])
 		break
+	case 'share':
+		settle(cmdShare(args))
+		break
+	case 'share-note':
+		settle(cmdShareNote(args))
+		break
 	case 'budget':
 		cmdBudget()
 		break
@@ -744,7 +888,15 @@ Writes (drops service token, 1Password desktop prompts for approval):
   create <item> field=value... create a new item
   put <item> --from <envfile> KEY... [--text name=value]
                                create an item from a file's values (none in argv)
-  delete <item> <field>        remove a field`)
+  delete <item> <field>        remove a field
+  share <item> --emails a@b.com[,c@d.com] [--expires-in 7d]
+                               share an item by a link only those addresses can
+                               open (not Document items); prints the link
+  share-note <title> --from <envfile> KEY... --emails a@b.com [--expires-in 7d]
+                               create a Secure Note of those values, then share it
+                               (refuses a title the vault already has)
+
+<envfile> is absolute or relative to the repo root.`)
 		if (cmd) {
 			process.exit(1)
 		}

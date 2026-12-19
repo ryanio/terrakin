@@ -75,8 +75,12 @@ export function playwrightRenderer(origin: string): SceneRenderer {
     await said.waitFor({
       timeout: how === "next" ? SCENE_PHOTO_LIMITS.warmTryMs : SCENE_PHOTO_LIMITS.readyMs,
     });
-    if ((await said.getAttribute("data-photo")) !== "ready")
-      throw new PageFailed("the photo page couldn't draw the scene");
+    if ((await said.getAttribute("data-photo")) !== "ready") {
+      // The page names the step that failed with a fixed word; anything else is left out.
+      const step = (await said.getAttribute("data-photo-step")) ?? "";
+      const at = /^[a-z]{1,12}$/.test(step) ? ` at ${step}` : "";
+      throw new PageFailed(`the photo page couldn't draw the scene${at}`);
+    }
     return new Uint8Array(await page.screenshot({ type: "png" }));
   };
   const close = (context: BrowserContext) => context.close().catch(() => undefined);

@@ -232,13 +232,15 @@ export class ScenePhotoDesk {
 
 /**
  * Which step of a render failed, by the renderers' own fixed messages (`packages/cards/
- * cloudflare/scene.ts`, Playwright's timeouts), the first that matches. Never the message itself,
- * which can carry the page's address and its ticket.
+ * cloudflare/scene.ts`, Playwright's timeouts), the first that matches, with `$1` filled from the
+ * match. Never the message itself, which can carry the page's address and its ticket.
  */
 const RENDER_FAILURES: readonly [RegExp, string][] = [
   [/^no browser|^no devtools socket/, "no browser"],
   [/^load timed out/, "slow load"],
   [/wasn't ready in time/, "not ready"],
+  // The photo page names its failed step with one short lowercase word, which can't hold a ticket.
+  [/couldn't draw the scene at ([a-z]{1,12})$/, "page failed: $1"],
   [/couldn't draw/, "page failed"],
   [/^devtools closed/, "browser closed"],
   [/timed? ?out|timeout/i, "timeout"],
@@ -246,7 +248,11 @@ const RENDER_FAILURES: readonly [RegExp, string][] = [
 
 function errorKind(err: unknown): string {
   if (!(err instanceof Error)) return "unknown";
-  return RENDER_FAILURES.find(([test]) => test.test(err.message))?.[1] ?? (err.name || "error");
+  for (const [test, kind] of RENDER_FAILURES) {
+    const match = test.exec(err.message);
+    if (match) return kind.replace("$1", match[1] ?? "");
+  }
+  return err.name || "error";
 }
 
 /** A ticket: `pt_` and 128 random bits. Unguessable, and only good for a minute. */

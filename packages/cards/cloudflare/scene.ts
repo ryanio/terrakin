@@ -54,6 +54,9 @@ interface Shot {
   readyMs: number;
 }
 
+/** A step the photo page names when it fails (`data-photo-step`): one short lowercase word. */
+const PAGE_STEP = /^[a-z]{1,12}$/;
+
 /** The photo page drew nothing and said so: a new browser would fail the same way. */
 class PageFailed extends Error {}
 
@@ -193,7 +196,18 @@ async function shoot(cdp: Devtools, how: "next" | "load", shot: Shot): Promise<U
           throw err;
         });
       if (result.value === "ready") break;
-      if (result.value === "failed") throw new PageFailed("the page couldn't draw the scene");
+      if (result.value === "failed") {
+        // The page names the step that failed with a fixed word; anything else is left out.
+        const { result: step } = await cdp
+          .send<{ result: { value?: unknown } }>(
+            "Runtime.evaluate",
+            { expression: "document.body?.dataset.photoStep ?? ''", returnByValue: true },
+            page,
+          )
+          .catch(() => ({ result: { value: "" } }));
+        const at = typeof step.value === "string" && PAGE_STEP.test(step.value) ? step.value : "";
+        throw new PageFailed(`the page couldn't draw the scene${at ? ` at ${at}` : ""}`);
+      }
     }
     const { data } = await cdp.send<{ data: string }>(
       "Page.captureScreenshot",

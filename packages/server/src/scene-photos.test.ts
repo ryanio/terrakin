@@ -202,6 +202,7 @@ describe("POST /v1/photos", () => {
     telemetry.start();
     const failures = [
       new Error("the page wasn't ready in time"),
+      new Error("the page couldn't draw the scene at world"),
       new Error("net::ERR_FAILED at https://terrakin.org/photo?t=pt_0123456789abcdef"),
     ];
     let fails = true;
@@ -223,12 +224,16 @@ describe("POST /v1/photos", () => {
     expect(t.social.scenePhotos.residentToday(ada.id)).toBe(0);
     // A browser's own message carries the ticket, so only its kind is reported.
     expect((await t.photo(ada, { subject: "me" })).status).toBe(503);
+    expect((await t.photo(ada, { subject: "me" })).status).toBe(503);
     expect(telemetry.reports).toEqual([
       "scene render failed: not ready",
+      "scene render failed: page failed: world",
       "scene render failed: Error",
     ]);
     telemetry.stop();
     fails = false;
+    // Past the photo rate limit, which three tries in a row spent.
+    t.later(60_000);
     expect((await t.photo(ada, { subject: "me" })).status).toBe(201);
     expect(t.social.scenePhotos.townToday()).toBe(1);
   });

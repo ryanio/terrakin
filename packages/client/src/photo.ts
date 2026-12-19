@@ -1,7 +1,8 @@
 /**
  * The scene photo page (`/photo?t=<ticket>`, RFC 0049), its own small entry so the headless browser
  * that takes the photo loads no app shell, no socket, and no telemetry. It reads the ticket's scene
- * and the public snapshot, draws, and says `data-photo="ready"` on the body, or `failed`. A browser
+ * and the public snapshot, draws, and says `data-photo="ready"` on the body, or `failed` with the
+ * step that failed in `data-photo-step`, one of a few fixed words the renderer reports. A browser
  * kept open asks it for the next photo with `photoNext(ticket)`. It never sends an action.
  */
 import "./jitless";
@@ -10,22 +11,35 @@ import "@fontsource-variable/fraunces/full.css";
 import "./photo.css";
 import { PhotoScene, SCENE_PHOTO_LIMITS, WorldSnapshot } from "@terrakin/protocol";
 
+/** The step a photo is on, which a failure names: a fixed word, never anything the page read. */
+type Step = "ticket" | "scene" | "world" | "parse" | "root" | "draw";
+let step: Step = "ticket";
+
 const say = (state: "ready" | "failed" | undefined) => {
+  if (state === "failed") document.body.dataset.photoStep = step;
+  else delete document.body.dataset.photoStep;
   if (state) document.body.dataset.photo = state;
   else delete document.body.dataset.photo;
 };
 
 async function take(ticket: string) {
+  step = "ticket";
   if (!/^pt_[0-9a-f]{32}$/.test(ticket)) return say("failed");
+  step = "scene";
   const [sceneRes, worldRes] = await Promise.all([
     fetch(`/v1/photos/scene/${ticket}`),
     fetch("/v1/world"),
   ]);
-  if (!sceneRes.ok || !worldRes.ok) return say("failed");
+  if (!sceneRes.ok) return say("failed");
+  step = "world";
+  if (!worldRes.ok) return say("failed");
+  step = "parse";
   const scene = PhotoScene.parse(await sceneRes.json());
   const world = WorldSnapshot.parse(await worldRes.json());
+  step = "root";
   const root = document.getElementById("photo");
   if (!root) return say("failed");
+  step = "draw";
   const { shoot } = await import("./photo-page");
   await shoot(root, scene, world);
   say("ready");

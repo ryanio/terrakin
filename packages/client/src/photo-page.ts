@@ -43,6 +43,9 @@ const frames = (n: number) =>
  */
 let kept: { w: ReturnType<typeof createWorld3d>; host: HTMLElement } | undefined;
 
+/** The 3D view lost its GPU context during a photo, so the photo drew nothing. */
+export class StageLost extends Error {}
+
 export async function shoot(root: HTMLElement, scene: PhotoScene, world: WorldSnapshot) {
   const mirror = new Mirror(world);
   // Only who the scene lets in: nobody away, suspended, or blocked either way. The rest are an
@@ -144,7 +147,7 @@ export async function shoot(root: HTMLElement, scene: PhotoScene, world: WorldSn
   w.photo.aim(view);
   // The one frame the photo draws: a still stage draws nothing on its own.
   w.photo.draw();
-  if (kept?.w !== w) throw new Error("the 3D view stopped");
+  if (kept?.w !== w) throw new StageLost("the 3D view stopped");
 
   let more = 0;
   if (scene.names) {

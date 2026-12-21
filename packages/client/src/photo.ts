@@ -12,7 +12,7 @@ import "./photo.css";
 import { PhotoScene, SCENE_PHOTO_LIMITS, WorldSnapshot } from "@terrakin/protocol";
 
 /** The step a photo is on, which a failure names: a fixed word, never anything the page read. */
-type Step = "ticket" | "scene" | "world" | "parse" | "root" | "draw";
+type Step = "ticket" | "scene" | "world" | "parse" | "root" | "load" | "draw" | "lost";
 let step: Step = "ticket";
 
 const say = (state: "ready" | "failed" | undefined) => {
@@ -39,9 +39,13 @@ async function take(ticket: string) {
   step = "root";
   const root = document.getElementById("photo");
   if (!root) return say("failed");
+  step = "load";
+  const { shoot, StageLost } = await import("./photo-page");
   step = "draw";
-  const { shoot } = await import("./photo-page");
-  await shoot(root, scene, world);
+  await shoot(root, scene, world).catch((err: unknown) => {
+    if (err instanceof StageLost) step = "lost";
+    throw err;
+  });
   say("ready");
 }
 

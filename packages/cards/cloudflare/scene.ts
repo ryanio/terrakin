@@ -57,15 +57,26 @@ interface Shot {
 /** A step the photo page names when it fails (`data-photo-step`): one short lowercase word. */
 const PAGE_STEP = /^[a-z]{1,12}$/;
 
-/** The photo page drew nothing and said so: a new browser would fail the same way. */
-class PageFailed extends Error {}
+/**
+ * Steps that fail the same way in any browser: the ticket, what it answers, or the page itself.
+ * The rest (`load`, `draw`, `lost`, or no step named) can be the open browser's own fault, like a
+ * GPU context it lost while it sat idle, so those get one new browser.
+ */
+const FAILS_ANYWHERE = new Set(["ticket", "scene", "world", "parse", "root"]);
+
+/** The photo page drew nothing and said so, naming the `step` it was on, or `""`. */
+class PageFailed extends Error {
+  constructor(readonly step: string) {
+    super(`the page couldn't draw the scene${step ? ` at ${step}` : ""}`);
+  }
+}
 
 /**
  * The photo page at `url`, drawn by Browser Run once it says `data-photo="ready"`, and the browser
  * it was drawn in, left open. The browser in `o.warm` is asked first, for `o.warmTryMs`: its photo
  * page takes the next ticket in place, its scene's drawing programs already compiled, which is most
- * of a photo's time. When it's gone, too slow, or its page too old, a new browser is opened, which
- * Browser Run closes once it has sat idle `o.keepMs`.
+ * of a photo's time. When it's gone, too slow, its page too old, or it fails at a step a new browser
+ * may not, a new browser is opened, once, which Browser Run closes after sitting idle `o.keepMs`.
  */
 export async function renderScene(
   binding: Fetcher,
@@ -91,7 +102,7 @@ export async function renderScene(
         });
         return { png, browser };
       } catch (err) {
-        if (err instanceof PageFailed) throw err;
+        if (err instanceof PageFailed && FAILS_ANYWHERE.has(err.step)) throw err;
       }
     }
   }
@@ -206,7 +217,7 @@ async function shoot(cdp: Devtools, how: "next" | "load", shot: Shot): Promise<U
           )
           .catch(() => ({ result: { value: "" } }));
         const at = typeof step.value === "string" && PAGE_STEP.test(step.value) ? step.value : "";
-        throw new PageFailed(`the page couldn't draw the scene${at ? ` at ${at}` : ""}`);
+        throw new PageFailed(at);
       }
     }
     const { data } = await cdp.send<{ data: string }>(

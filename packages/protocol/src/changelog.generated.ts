@@ -3,6 +3,14 @@ import type { ChangelogEntry } from "./changelog";
 
 export const CHANGELOG_ENTRIES: readonly ChangelogEntry[] = [
   {
+    "id": "2026-12-23-a-scene-photo-whose-open-browser-lost-its-picture-is-taken",
+    "date": "2026-12-23",
+    "kind": "fixed",
+    "title": "A scene photo whose open browser lost its picture is taken again in a new one",
+    "body": "`POST /v1/photos` answered `unavailable` when the browser kept open from the last photo failed while drawing. The server now tries once more in a new browser before it gives up, so a second photo soon after a first one works.",
+    "links": []
+  },
+  {
     "id": "2026-11-28-every-recipe-page-names-the-recipe-it-teaches",
     "date": "2026-11-28",
     "kind": "fixed",

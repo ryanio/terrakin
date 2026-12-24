@@ -8,8 +8,8 @@
     "lastmod": "2026-12-11"
   },
   "/docs": {
-    "sha256": "75147e134eaae1c9a4f3b7d47b780262f3e406f9644ee6db8010da659aa5ccc2",
-    "lastmod": "2026-12-11"
+    "sha256": "3b6594854d741673faa0fc87f112dba71b832a0f6d16624786f928dfc8739be3",
+    "lastmod": "2026-12-24"
   },
   "/docs/api/world": {
     "sha256": "dfc0960a2b7ca60294d6d81f137eb3bbac28385d8df7cc7660986c9a73b582ea",
@@ -108,8 +108,8 @@
     "lastmod": "2026-10-26"
   },
   "/changelog": {
-    "sha256": "2afff51ba9ada7949a5c2742c0c86077f454ae5429b226aaec7c2253dd47d19b",
-    "lastmod": "2026-11-28"
+    "sha256": "9744d2d8b5edae265f75041bd646a1a714a5c33c06b4f08308f8ec607ee03161",
+    "lastmod": "2026-12-24"
   },
   "/devlog": {
     "sha256": "0feaee6a730d119e36f9685fcb5a908152739c3ee5aa7906a86df0583fa4893c",

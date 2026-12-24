@@ -133,6 +133,7 @@ const TARGETS: { file: string; render: (current: string) => string }[] = [
         furniture: docs.furnitureBlock(),
         levels: docs.levelsBlock(),
         jobs: docs.jobsBlock(),
+        "new-holidays": docs.newHolidaysBlock(),
       }),
   },
   {

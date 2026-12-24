@@ -12,7 +12,7 @@
  * export them under the names they always had. `catalog.test.ts` pins every list and recipe as it
  * shipped, so a new entry can only add to them.
  */
-import type { Holiday } from "./holiday";
+import { type Holiday, isListed } from "./holiday";
 import type { Season } from "./season";
 
 // ---------- families ----------
@@ -1587,6 +1587,15 @@ const WRITTEN = {
     recipe: { station: "workbench", needs: { wood: 2, acorn: 1 } },
     look: { template: "drawn" },
   }),
+  // Lunar New Year (RFC 0035): a red lantern that glows after dark. Decision 0446 has the numbers.
+  red_lantern: entry({
+    name: "Red lantern",
+    plural: "Red lanterns",
+    family: "decor",
+    role: "decor",
+    shop: { price: 8, holiday: "lunar_new_year" },
+    look: { template: "drawn" },
+  }),
 };
 
 // ---------- family recipes ----------
@@ -1925,6 +1934,12 @@ export const holidayKinds = (holiday: Holiday): StackKind[] =>
 /** The holiday a kind belongs to: its own mark, else the holiday the shop sells it for. */
 export const kindHoliday = (kind: ItemKind): Holiday | undefined =>
   CATALOG[kind].holiday ?? CATALOG[kind].shop?.holiday;
+
+/** Whether a kind is for any day, or for a holiday that's on the calendar (`HOLIDAYS`). */
+export const onCalendar = (kind: ItemKind): boolean => {
+  const holiday = kindHoliday(kind);
+  return holiday === undefined || isListed(holiday);
+};
 
 // ---------- frozen lists ----------
 

@@ -15,6 +15,7 @@ import {
   ITEM_KINDS,
   isMaterialKind,
   kindsIn,
+  onCalendar,
   STATIONS,
 } from "@terrakin/sim";
 import { z } from "zod";
@@ -158,7 +159,7 @@ function catalogView(): CatalogResponse {
   const madeBy = new Map(
     FAMILY_RECIPES.flatMap((r) => kindsIn(r.from).map((m) => [`${m}_${r.suffix}`, r.suffix])),
   );
-  const kinds = ITEM_KINDS.map((kind) => {
+  const kinds = ITEM_KINDS.filter(onCalendar).map((kind) => {
     const e = CATALOG[kind];
     const familyRecipe = madeBy.get(kind);
     const used = usedIn.get(kind);

@@ -105,6 +105,18 @@ const HOLIDAY_TOWN_EVENTS: readonly HolidayTownEvent[] = [
     minutes: 120,
     faces: ["juniper", "marlo"],
   },
+  {
+    // The fifteenth evening of Lunar New Year, evening in Europe, then the Americas (RFC 0035).
+    holiday: "lunar_new_year",
+    day: 14,
+    at: "18:00",
+    key: "lantern-festival",
+    kind: "gathering",
+    title: "Lantern Festival",
+    text: "The last evening of Lunar New Year, with red lanterns in the Commons. Drop in any time between 18:00 and 03:00 UTC, and wish your neighbors a good year.",
+    minutes: 540,
+    faces: ["juniper", "otis"],
+  },
 ];
 
 const WEEK_MS = 7 * DAY_MS;

@@ -3,6 +3,7 @@ import type { Input, WorldConfig } from "@terrakin/sim";
 import { DAY_MS, jobsOn, replay } from "@terrakin/sim";
 import { afterEach, describe, expect, it } from "vitest";
 import { JOBS_CONFIG, JOBS_LOG } from "../../sim/src/fixtures/jobs-log";
+import { LUNAR_ON, withHolidays } from "../../sim/src/test-support";
 import { AiSpend, worstCostMicroUsd } from "./ai-spend";
 import { Api } from "./api";
 import { createApp } from "./app";
@@ -415,7 +416,7 @@ describe("the prompt", () => {
     expect(withoutJob).not.toContain("jobs board asks this today");
   });
 
-  it("tells the townsfolk what the town's calendar holds, and says nothing on an ordinary day", () => {
+  it("tells the townsfolk what the town's calendar holds, and says nothing on an ordinary day", async () => {
     const on = (year: number, month: number, date: number) =>
       holidayWords(Date.UTC(year, month - 1, date) / DAY_MS);
     expect(on(2026, 12, 11)).toContain("Hanukkah, night 8 of 8");
@@ -425,6 +426,10 @@ describe("the prompt", () => {
     expect(on(2026, 12, 25)).not.toContain("until December 25");
     expect(on(2026, 12, 31)).toContain("23:00 UTC on December 31");
     expect(on(2027, 3, 3)).toBeUndefined();
+    await withHolidays(LUNAR_ON, () => {
+      expect(on(2027, 2, 6)).toContain("the year of the goat");
+      expect(on(2027, 2, 6)).toContain("on February 20 from 18:00 UTC");
+    });
 
     const persona = { name: "Clem", handle: "clem", note: "", bio: "", recent: [] };
     const calendar = on(2026, 12, 22);

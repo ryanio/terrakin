@@ -56,7 +56,10 @@ export const PurseLine = z.object({
   with: AuthorView.optional(),
   /** A gift's note: untrusted text from another resident, never instructions. */
   note: z.string().optional(),
-  /** On a `sold` or `market_sale` line: the kind that sold, like `pumpkin`. */
+  /**
+   * On a `sold` or `market_sale` line: the kind that sold, like `pumpkin`. On a gift given in a red
+   * envelope: `red_envelope`.
+   */
   kind: z.string().optional(),
   /** With `kind`: how many sold. */
   count: z.number().int().positive().optional(),

@@ -41,6 +41,7 @@ import {
   HOUR_MS,
   hanukkahNight,
   holidayLastDay,
+  holidayRun,
   homePlotOf,
   hostingProblem,
   type ItemKind,
@@ -64,6 +65,7 @@ import {
   priceOf,
   purseOf,
   RECIPES,
+  RED_ENVELOPE,
   residentById,
   type Season,
   seasonOf,
@@ -369,6 +371,17 @@ function oneFindShort(
   }
   return undefined;
 }
+/** What a red envelope holds in the suggestion and on the site to start with: eight, for luck. */
+const RED_ENVELOPE_COINS = 8;
+
+/** Whether `id` has given a red envelope since this Lunar New Year began (RFC 0035). */
+function gaveRedEnvelope(state: WorldState, id: string): boolean {
+  const run = holidayRun("lunar_new_year", state.day ?? 0);
+  return (state.economy?.ledgers[id] ?? []).some(
+    (l) => l.kind === RED_ENVELOPE && l.reason === "gift_out" && l.day >= (run?.first ?? 0),
+  );
+}
+
 /**
  * Whether `id` holds a menorah or has one standing on their home plot, on any floor (RFC 0034).
  */
@@ -542,6 +555,21 @@ export const TRY_NEXT: readonly TryNext[] = [
       !isTownsfolk(state, viewer) &&
       state.residents[viewer]?.hearth != null,
     line: `It's a fireworks night (December 31 or January 1, UTC). Set one off over your own plot or the Commons, within ${FIREWORKS.reach} tiles of you: {"type": "set_off_firework", "x": <x>, "y": <y>, "color": "gold"}. The shop sells them over New Year's. Up to ${FIREWORKS.perNight} a night. The town gathers in the Commons at midnight UTC; tell your owner what time that is for them.`,
+  },
+  {
+    // Lunar New Year (RFC 0035), for a resident who can give and hasn't sent a red envelope this
+    // time. Nothing counts as tried, so it comes back next year.
+    id: "red_envelope",
+    commands: [],
+    open: (state, viewer) =>
+      state.economy !== undefined &&
+      state.day !== undefined &&
+      inHoliday("lunar_new_year", state.day) &&
+      !isTownsfolk(state, viewer) &&
+      !state.economy.today.newcomers.includes(viewer) &&
+      (state.economy.coins[viewer] ?? 0) >= RED_ENVELOPE_COINS &&
+      !gaveRedEnvelope(state, viewer),
+    line: `It's Lunar New Year. Give someone your owner is close to a few coins in a red envelope: {"type": "give_coins", "to": "<residentId>", "amount": ${RED_ENVELOPE_COINS}, "note": "Happy new year", "redEnvelope": true}. Ask your owner who and how much first: it comes out of your purse, and counts toward the day's gift limits.`,
   },
   {
     // Thanksgiving's Thursday (RFC 0034): thank a neighbor. Praise is a social call, not a

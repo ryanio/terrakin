@@ -127,6 +127,8 @@ export const BLOCK_COLORS: Readonly<Record<BlockKind, string>> = {
   coat_rack: "#6e4b30",
   floor_lamp: "#f2d7a0",
   potted_tree: "#5f9a4a",
+  // Lunar New Year (RFC 0035): red silk, lit from inside.
+  red_lantern: "#d3322c",
 };
 
 /** A kiln's glow while it fires a pot (RFC 0047), on the map and in 3D. */

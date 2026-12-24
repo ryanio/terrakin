@@ -4,6 +4,7 @@ import { type ArtKind, itemArtImage, type ThingLook, thingArtImage } from "@terr
 import { lookImage } from "@terrakin/ui/looks";
 import { paintBatBunting, paintCandyBowl, paintCauldron } from "./decor-halloween";
 import { paintDreidel, paintMenorah } from "./decor-hanukkah";
+import { paintRedLantern } from "./decor-lunar";
 import { paintCornucopia, paintLeafGarland } from "./decor-thanksgiving";
 import {
   paintLittleFir,
@@ -29,7 +30,7 @@ export interface Joins {
  * picture on an easel, a fence post with rails out to the fences beside it, a garden bench,
  * autumn's hay bale and scarecrow, Halloween's bat bunting, cauldron, and candy bowl, winter's
  * snowman, string of lights, little fir, and sled, Thanksgiving's cornucopia and leaf garland, or
- * Hanukkah's menorah, its candles lit for the night, and dreidel.
+ * Hanukkah's menorah, its candles lit for the night, and dreidel, and Lunar New Year's red lantern.
  * `left`, `top`, and `size` are the block's box; `edge` is the gap to the tile's edge, so fence
  * rails reach their neighbors' rails.
  */
@@ -75,6 +76,7 @@ export function paintDecor(
   else if (kind === "leaf_garland") paintLeafGarland(ctx, left, top, size);
   else if (kind === "menorah") paintMenorah(ctx, left, top, size, night);
   else if (kind === "dreidel") paintDreidel(ctx, left, top, size);
+  else if (kind === "red_lantern") paintRedLantern(ctx, left, top, size);
   else if (kind === "stocking") paintStocking(ctx, left, top, size);
   else if (kind === "bird_bath") paintBirdBath(ctx, left, top, size);
   else if (kind === "beehive") paintBeehive(ctx, left, top, size);

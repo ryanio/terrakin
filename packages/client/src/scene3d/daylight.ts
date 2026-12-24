@@ -153,16 +153,22 @@ const HALLOWEEN_SKY = { horizon: 0xe58a52, top: 0x4a2a6a, fill: 0xa06ad0 } as co
 const MIDWINTER_SKY = { horizon: 0xf2c46e, top: 0x1d2a5c, glow: 1.2 } as const;
 
 /**
+ * Lunar New Year's evenings (RFC 0035): a red glow low on the horizon through dusk, and a warm plum
+ * overhead at night. Presentation only, from the world's day.
+ */
+const LUNAR_SKY = { horizon: 0xe4553a, top: 0x4a1f3a, fill: 0xe0a04a } as const;
+
+/**
  * The holiday whose evenings the light shows, of those running (RFC 0034 lets two run on one day):
- * the first with evenings of its own, Halloween's or Midwinter's, or none.
+ * the first with evenings of its own, Halloween's, Midwinter's or Lunar New Year's, or none.
  */
 export const eveningHoliday = (holidays: readonly Holiday[] | undefined): Holiday | undefined =>
-  holidays?.find((h) => h === "halloween" || h === "midwinter");
+  holidays?.find((h) => h === "halloween" || h === "midwinter" || h === "lunar_new_year");
 
 /**
  * The light at a moment of the day (`phase`, the map's: 0 dawn, 0.25 noon, 0.5 dusk, 0.75
- * midnight) in some weather, tinted for a `holiday` that has evenings of its own (Halloween and
- * Midwinter). Without a phase (a server with no clock, or the gallery), it's full day.
+ * midnight) in some weather, tinted for a `holiday` that has evenings of its own (Halloween,
+ * Midwinter and Lunar New Year). Without a phase (a server with no clock, or the gallery), it's full day.
  *
  * Darkness follows the map's `nightAmount`: day eases into dusk (or dawn) as it reaches one half,
  * and dusk into night as it reaches one, each with an S-curve. Dusk and dawn trade places at noon
@@ -199,6 +205,15 @@ export function lightAt(
       evening * Math.sin(Math.PI * Math.min(1, night)) * (1 - smooth(0.5, 1, night) * 0.5);
     t.horizon = mix(t.horizon, MIDWINTER_SKY.horizon, 0.5 * dusk);
     t.top = mix(t.top, MIDWINTER_SKY.top, 0.4 * smooth(0.45, 1, night));
+  }
+  if (holiday === "lunar_new_year") {
+    const evening = twilight === DUSK ? 1 : 0;
+    const dusk =
+      evening * Math.sin(Math.PI * Math.min(1, night)) * (1 - smooth(0.5, 1, night) * 0.5);
+    const deep = smooth(0.45, 1, night);
+    t.horizon = mix(t.horizon, LUNAR_SKY.horizon, 0.42 * dusk);
+    t.top = mix(t.top, LUNAR_SKY.top, 0.35 * deep);
+    t.fill = mix(t.fill, LUNAR_SKY.fill, 0.25 * deep);
   }
   const grey = Math.min(1, weather.cloud * 0.75 + weather.rain * 0.25);
   const mist = weather.fog;

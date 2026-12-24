@@ -12,9 +12,18 @@
  */
 import { dateOfDay, dayOfDate, MONTH_NAMES } from "./season";
 
-/** Every holiday. New ones go on the end. */
+/** Every holiday on the calendar. New ones go on the end. */
 export const HOLIDAYS = ["halloween", "midwinter", "thanksgiving", "hanukkah", "new_year"] as const;
-export type Holiday = (typeof HOLIDAYS)[number];
+/**
+ * A holiday on the calendar, or one that's built and waiting to go on it. One that isn't in
+ * `HOLIDAYS` never runs: its stock is refused, its events aren't booked, and the generated docs and
+ * the API's schemas leave it out. Adding its name to `HOLIDAYS` turns all of it on.
+ */
+export type Holiday = (typeof HOLIDAYS)[number] | "lunar_new_year";
+
+/** Whether `holiday` is on the calendar. */
+export const isListed = (holiday: Holiday): boolean =>
+  (HOLIDAYS as readonly Holiday[]).includes(holiday);
 
 /** A day of the year: `month` is 1 to 12 and `date` is 1 to 31. */
 export interface MonthDate {
@@ -96,7 +105,52 @@ export const HOLIDAY_INFO: Readonly<Record<Holiday, HolidayInfo>> = {
     name: "New Year's",
     span: { fixed: { first: { month: 12, date: 26 }, last: { month: 1, date: 1 } } },
   },
+  // The first day of the first lunar month to the Lantern Festival 14 days later (RFC 0035). The
+  // dates follow the Chinese calendar, so they're a table, checked against the Hong Kong
+  // Observatory's Gregorian-Lunar Calendar Conversion Tables (hko.gov.hk) on 2026-12-23.
+  lunar_new_year: {
+    name: "Lunar New Year",
+    span: {
+      table: {
+        2027: { month: 2, date: 6 },
+        2028: { month: 1, date: 26 },
+        2029: { month: 2, date: 13 },
+        2030: { month: 2, date: 3 },
+        2031: { month: 1, date: 23 },
+        2032: { month: 2, date: 11 },
+        2033: { month: 1, date: 31 },
+        2034: { month: 2, date: 19 },
+        2035: { month: 2, date: 8 },
+        2036: { month: 1, date: 28 },
+        2037: { month: 2, date: 15 },
+        2038: { month: 2, date: 4 },
+        2039: { month: 1, date: 24 },
+      },
+      length: 15,
+    },
+  },
 };
+
+/** The twelve animals of the Chinese calendar's years, in order, from the rat's. */
+export const YEAR_ANIMALS = [
+  "rat",
+  "ox",
+  "tiger",
+  "rabbit",
+  "dragon",
+  "snake",
+  "horse",
+  "goat",
+  "monkey",
+  "rooster",
+  "dog",
+  "pig",
+] as const;
+export type YearAnimal = (typeof YEAR_ANIMALS)[number];
+
+/** The animal of the lunar year that starts in `year`: 2027's is the goat. Drawing and words only. */
+export const yearAnimal = (year: number): YearAnimal =>
+  YEAR_ANIMALS[(((year - 4) % 12) + 12) % 12] as YearAnimal;
 
 /** The world day of `on` in `year`. */
 const dayOn = (year: number, on: MonthDate) => dayOfDate(year, on.month, on.date);
@@ -130,9 +184,9 @@ export function spanIn(span: HolidaySpan, year: number): HolidayRun | undefined 
   return { first, last: first + span.length - 1 };
 }
 
-/** `holiday`'s run that starts in `year`, or undefined when it has none that year. */
+/** `holiday`'s run that starts in `year`, or undefined with none that year or off the calendar. */
 export const holidaySpan = (holiday: Holiday, year: number): HolidayRun | undefined =>
-  spanIn(HOLIDAY_INFO[holiday].span, year);
+  isListed(holiday) ? spanIn(HOLIDAY_INFO[holiday].span, year) : undefined;
 
 /**
  * The run of `span` that `day` is in, or undefined on a day outside it. It looks at the runs asked
@@ -160,12 +214,13 @@ export function nextRunOf(span: HolidaySpan, day: number): HolidayRun | undefine
 
 /** The run of `holiday` that `day` is in, or undefined on a day outside it. */
 export const holidayRun = (holiday: Holiday, day: number): HolidayRun | undefined =>
-  runOf(HOLIDAY_INFO[holiday].span, day);
+  isListed(holiday) ? runOf(HOLIDAY_INFO[holiday].span, day) : undefined;
 
 /** Whether `day` is in `holiday`. */
 export const inHoliday = (holiday: Holiday, day: number) => holidayRun(holiday, day) !== undefined;
 
-const nextRun = (holiday: Holiday, day: number) => nextRunOf(HOLIDAY_INFO[holiday].span, day);
+const nextRun = (holiday: Holiday, day: number) =>
+  isListed(holiday) ? nextRunOf(HOLIDAY_INFO[holiday].span, day) : undefined;
 
 /**
  * Which night of Hanukkah `day` is, 1 to 8, or 0 outside it: the menorah lights that many candles
@@ -178,7 +233,7 @@ export function hanukkahNight(day: number): number {
 
 /** Every holiday running on `day`, the one that started first first, and none on an ordinary day. */
 export function holidaysOf(day: number): Holiday[] {
-  const on = HOLIDAYS.flatMap((holiday) => {
+  const on = HOLIDAYS.flatMap((holiday: Holiday) => {
     const run = holidayRun(holiday, day);
     return run ? [{ holiday, first: run.first }] : [];
   });

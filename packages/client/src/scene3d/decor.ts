@@ -18,6 +18,7 @@ import {
   HALLOWEEN_HEX,
   HANUKKAH_HEX,
   LEAF_POINTS,
+  LUNAR_HEX,
   THANKSGIVING_HEX,
   WINTER_HEX,
 } from "@terrakin/ui/looks";
@@ -798,6 +799,39 @@ function stockingParts(grain: Texture): Part[] {
   ];
 }
 
+/** A round red silk lantern with gold caps and a tassel, hanging from a post (RFC 0035). */
+function redLanternParts(stage: Stage, grain: Texture): Part[] {
+  const K = LUNAR_HEX;
+  const postX = -0.24;
+  const wood = merged([
+    box(0.28, 0.06, 0.28, [postX, 0.03, 0]),
+    box(0.07, 1.4, 0.07, [postX, 0.73, 0]),
+    box(0.34, 0.05, 0.05, [postX / 2, 1.4, 0]),
+  ]);
+  const gold = merged([
+    new CylinderGeometry(0.012, 0.012, 0.12, 6).translate(0, 1.33, 0).toNonIndexed(),
+    new CylinderGeometry(0.1, 0.12, 0.05, 10).translate(0, 1.25, 0).toNonIndexed(),
+    new CylinderGeometry(0.12, 0.1, 0.05, 10).translate(0, 0.79, 0).toNonIndexed(),
+    new CylinderGeometry(0.03, 0.05, 0.18, 8).translate(0, 0.67, 0).toNonIndexed(),
+  ]);
+  const silkGeo = new SphereGeometry(0.29, 14, 10);
+  silkGeo.scale(1, 0.8, 1);
+  silkGeo.translate(0, 1.02, 0);
+  const color = hex(K.silk);
+  const silk = new MeshLambertMaterial({
+    color,
+    emissive: color,
+    map: grain,
+    flatShading: true,
+  });
+  stage.glow({ kind: "lamp", material: silk, day: 0.15, night: 0.9, flicker: true });
+  return [
+    { geometry: wood, material: paper(WOOD_DARK, grain), cast: true },
+    { geometry: gold, material: paper(hex(K.gold), grain), cast: true },
+    { geometry: noShade(silkGeo.toNonIndexed()), material: silk, cast: true },
+  ];
+}
+
 function partsOf(stage: Stage, kind: DecorKind, grain: Texture): Part[] {
   if (kind === "lantern") return lanternParts(stage, grain);
   if (kind === "frame") return frameParts(stage, grain);
@@ -815,6 +849,7 @@ function partsOf(stage: Stage, kind: DecorKind, grain: Texture): Part[] {
   if (kind === "leaf_garland") return leafGarlandParts(grain);
   if (kind === "menorah") return menorahParts(grain);
   if (kind === "dreidel") return dreidelParts(grain);
+  if (kind === "red_lantern") return redLanternParts(stage, grain);
   if (kind === "stocking") return stockingParts(grain);
   if (kind === "bird_bath") return birdBathParts(grain);
   if (kind === "beehive") return beehiveParts(grain);

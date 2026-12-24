@@ -30,6 +30,7 @@ import {
   HAIR_COLORS,
   HAIR_STYLES,
   HOLIDAYS,
+  type Holiday,
   INVENTORY_REASONS,
   ITEM_ID_PATTERN,
   ITEM_KINDS,
@@ -88,6 +89,7 @@ import { z } from "zod";
 import {
   BlockKind,
   coord,
+  listed,
   MapGrades,
   MapLegend,
   PastPlainGrade,
@@ -336,7 +338,7 @@ export const ProposalStatus = z.enum(PROPOSAL_STATUSES);
  * One block a build places in the Commons, at a world tile: wood, stone, glass, or leaf, or the
  * shop's decor or the workbench's furniture.
  */
-export const PlannedBlock = z.object({ x: coord, y: coord, block: z.enum(COMMONS_BLOCKS) });
+export const PlannedBlock = z.object({ x: coord, y: coord, block: z.enum(listed(COMMONS_BLOCKS)) });
 /** One path or flooring a build lays in the Commons, at a world tile. */
 export const PlannedGround = z.object({ x: coord, y: coord, ground: GroundKind });
 
@@ -351,9 +353,9 @@ export type CoinReason = z.infer<typeof CoinReason>;
 export const CropKind = z.enum(CROPS);
 export type CropKind = z.infer<typeof CropKind>;
 /** Everything a resident can hold. */
-export const ItemKind = z.enum(ITEM_KINDS);
+export const ItemKind = z.enum(listed(ITEM_KINDS));
 /** Things that stack: seeds, produce, sugar, and jars. */
-export const StackKind = z.enum(STACK_KINDS);
+export const StackKind = z.enum(listed(STACK_KINDS));
 /** Made things, one recipe each. */
 export const GoodKind = z.enum(GOOD_KINDS);
 /**
@@ -433,7 +435,7 @@ export const PlotName = z.string().trim().min(1).max(PLOT_NAMES.max);
 // ---------- The town shop (RFC 0008, phase 2) ----------
 
 /** What the town shop sells: decor, wear, seeds, sugar, and jars. See `GET /v1/shop`. */
-export const ShopSku = z.enum(SHOP_SKUS);
+export const ShopSku = z.enum(listed(SHOP_SKUS));
 export type ShopSku = z.infer<typeof ShopSku>;
 /**
  * A recipe card on the shop's Recipes shelf (RFC 0024), like `recipe:lemonade`. Buying one teaches
@@ -564,7 +566,8 @@ export type FiredPot = z.infer<typeof FiredPot>;
 // ---------- Holidays (RFC 0022) ----------
 
 /** The holidays, by the UTC calendar (RFC 0022, RFC 0034). Halloween runs from October 24 to November 1. */
-export const HolidayName = z.enum(HOLIDAYS);
+// The calendar's, though the type knows one built and not on it yet.
+export const HolidayName = z.enum(HOLIDAYS as readonly Holiday[]);
 export type HolidayName = z.infer<typeof HolidayName>;
 /** Who handed out a trick-or-treater's candy: someone home, a bowl by the door, or the town. */
 export const CandyFrom = z.enum(CANDY_FROM);

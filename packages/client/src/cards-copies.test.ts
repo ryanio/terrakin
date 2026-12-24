@@ -27,6 +27,7 @@ import {
 import {
   HALLOWEEN_HEX,
   HANUKKAH_HEX,
+  LUNAR_HEX,
   RESIDENT_COLOR_HEX,
   THANKSGIVING_HEX,
   WINTER_HEX,
@@ -113,6 +114,8 @@ const PLOT_COPIES: Record<string, unknown> = {
   BRASS_DARK: HANUKKAH_HEX.brassDark,
   CANDLE: HANUKKAH_HEX.candle,
   DREIDEL_LIGHT: HANUKKAH_HEX.dreidelLight,
+  LUNAR_GOLD: LUNAR_HEX.gold,
+  LUNAR_GOLD_DARK: LUNAR_HEX.goldDark,
 };
 
 describe("the cards' copies", () => {

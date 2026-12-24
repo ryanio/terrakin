@@ -295,6 +295,7 @@ export function performAction(
       to: action.to,
       amount: action.amount,
       ...(note ? { note } : {}),
+      ...(action.redEnvelope ? { redEnvelope: true } : {}),
     };
     return ctx.run({ actor: residentId, command }, dry);
   }

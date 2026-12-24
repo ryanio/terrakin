@@ -5,7 +5,10 @@
  */
 import {
   BLOCK_KINDS,
+  CATALOG,
   GRADES,
+  type ItemKind,
+  onCalendar,
   PAST_PLAIN,
   type PastPlain,
   type PastSouth,
@@ -15,8 +18,14 @@ import { z } from "zod";
 
 /** A world tile coordinate. */
 export const coord = z.number().int().min(0).max(100_000);
+/** Of `kinds`, those the API names: all but a thing whose holiday isn't on the calendar yet. */
+export const listed = <K extends string>(kinds: readonly K[]) =>
+  kinds.filter((k) => !Object.hasOwn(CATALOG, k) || onCalendar(k as unknown as ItemKind)) as [
+    K,
+    ...K[],
+  ];
 /** Every block kind, stairs included. */
-export const BlockKind = z.enum(BLOCK_KINDS);
+export const BlockKind = z.enum(listed(BLOCK_KINDS));
 
 /** A made material's grade (RFC 0051). Absent is plain. */
 export const Grade = z.enum(GRADES);

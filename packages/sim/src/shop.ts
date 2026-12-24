@@ -27,7 +27,6 @@ import { allowanceTip, isTownsfolk, movePurse, shopPayment, treasuryShareOf } fr
 import {
   dayName,
   HOLIDAY_INFO,
-  HOLIDAYS,
   type Holiday,
   holidayDates,
   holidayLastDay,
@@ -313,6 +312,7 @@ export const HOLIDAY_STOCK: Readonly<Record<Holiday, readonly ShopSku[]>> = {
   thanksgiving: holidayKinds("thanksgiving") as ShopSku[],
   hanukkah: holidayKinds("hanukkah") as ShopSku[],
   new_year: holidayKinds("new_year") as ShopSku[],
+  lunar_new_year: holidayKinds("lunar_new_year") as ShopSku[],
 };
 
 /** The season `sku` is sold in, or undefined when the shop sells it all year. */
@@ -321,7 +321,7 @@ export const stockSeason = (sku: ShopSku): Season | undefined =>
 
 /** The holiday `sku` is sold for, or undefined when no holiday holds it back. */
 export const stockHoliday = (sku: ShopSku): Holiday | undefined =>
-  windowOf(HOLIDAYS, HOLIDAY_STOCK, sku);
+  windowOf(Object.keys(HOLIDAY_STOCK) as Holiday[], HOLIDAY_STOCK, sku);
 
 /** The season the town buys `kind` in on top of the rotation, or undefined for the rotation's own. */
 export const buySeason = (kind: SellKind): Season | undefined =>

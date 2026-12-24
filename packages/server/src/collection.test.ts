@@ -3,6 +3,7 @@ import {
   DAY_MS,
   ITEM_KINDS,
   kindsIn,
+  onCalendar,
   replay,
   STARTER_SEEDS,
   utcDay,
@@ -127,7 +128,9 @@ describe("the collection book", () => {
     expect(book.count).toBe(STARTER_SEEDS.length + 2 + 1 + 1);
     // Pottery (RFC 0047) is left out of a world without clay.
     const pottery = kindsIn("pottery").length;
-    expect(book.total).toBe(ITEM_KINDS.length - pottery + COLLECTIBLE_WEAR.length);
+    expect(book.total).toBe(
+      ITEM_KINDS.filter(onCalendar).length - pottery + COLLECTIBLE_WEAR.length,
+    );
     // Sugar and jars are the whole pantry: a family finished earns its badge.
     expect(book.groups.find((g) => g.family === "pantry")).toMatchObject({
       count: 2,

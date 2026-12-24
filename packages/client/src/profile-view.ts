@@ -16,9 +16,20 @@ import {
   type ProfileView,
   type ResidentBrief,
 } from "@terrakin/protocol";
-import { NOTE_MAX_LENGTH, PATTERN_LABELS, plotOf, THEME_INFO, wrapDay } from "@terrakin/sim";
+import {
+  dateOfDay,
+  inHoliday,
+  NOTE_MAX_LENGTH,
+  PATTERN_LABELS,
+  plotOf,
+  THEME_INFO,
+  utcDay,
+  wrapDay,
+  yearAnimal,
+} from "@terrakin/sim";
 import { h, icon } from "@terrakin/ui/dom";
 import { isMediaUrl, karmaLine } from "@terrakin/ui/format";
+import { redEnvelopeArt } from "@terrakin/ui/item-art";
 import { garmentName, hairName, mediaUrlOf } from "@terrakin/ui/looks";
 import { openImage, openModelViewer } from "@terrakin/ui/media";
 import { collectionPath, plot3dPath, profilePath } from "@terrakin/ui/paths";
@@ -1273,11 +1284,25 @@ export function profileView(target: { id: string } | { handle: string }, ctx: Vi
       attrs: { type: "submit" },
       text: "Give",
     });
+    // Over Lunar New Year coins can go in a red envelope (RFC 0035): the same gift, drawn in red.
+    const today = utcDay(Date.now());
+    const lunar = inHoliday("lunar_new_year", today);
+    const red = checkRow({
+      id: "coin-red",
+      label: "Put it in a red envelope",
+      hint: "For Lunar New Year. It counts toward the same daily limit.",
+    });
+    red.el.hidden = !lunar;
+    if (lunar) {
+      red.el.append(redEnvelopeArt(yearAnimal(dateOfDay(today).year), { size: 36 }));
+      amount.value = "8";
+    }
     const form = h(
       "form",
       { class: "stack tight coin-form", attrs: { hidden: true, novalidate: true } },
       h("label", { class: "field-label", attrs: { for: "coin-amount" }, text: "How many coins?" }),
       h("div", { class: "coin-row" }, amount, quick),
+      red.el,
       h("label", { class: "field-label", attrs: { for: "coin-note" }, text: "Note (optional)" }),
       h("div", { class: "gift-row" }, note, give),
       h("p", {
@@ -1311,14 +1336,21 @@ export function profileView(target: { id: string } | { handle: string }, ctx: Vi
         return;
       }
       const text = note.value.trim();
+      const inRed = lunar && red.input.checked;
       const res = await whileBusy(give, () =>
-        worldApi.act({ type: "give_coins", to: r.id, amount: n, ...(text ? { note: text } : {}) }),
+        worldApi.act({
+          type: "give_coins",
+          to: r.id,
+          amount: n,
+          ...(text ? { note: text } : {}),
+          ...(inRed ? { redEnvelope: true } : {}),
+        }),
       );
       if (destroyed) return;
       const problem = actProblem(res);
       if (problem) return toast(problem);
       floatUp(open, "🪙");
-      toast(`You gave ${coins(n)} to ${r.name}`);
+      toast(`You gave ${coins(n)} to ${r.name}${inRed ? " in a red envelope" : ""}`);
       note.value = "";
       toggle.close();
       open.focus();

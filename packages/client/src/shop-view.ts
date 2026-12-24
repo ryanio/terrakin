@@ -220,6 +220,8 @@ const HOLIDAY_SHELF: Readonly<Record<string, string>> = {
     "Decor is yours for good. Bring a dish you made to the feast in the Commons on Thursday.",
   hanukkah:
     "A menorah lights one more candle each night. A kitchen makes gelt and jelly doughnuts any day.",
+  lunar_new_year:
+    "A red lantern glows after dark. To give coins in a red envelope, open a neighbor's profile.",
 };
 
 /**

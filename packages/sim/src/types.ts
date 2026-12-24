@@ -153,6 +153,8 @@ export const BLOCK_KINDS = [
   "coat_rack",
   "floor_lamp",
   "potted_tree",
+  // Lunar New Year (RFC 0035).
+  "red_lantern",
 ] as const;
 
 /**
@@ -2073,7 +2075,14 @@ export type Command =
   | { type: "vote"; proposal: string; choice: VoteChoice }
   | { type: "withdraw"; proposal: string }
   /** `note` is untrusted text the server cleaned before logging it. */
-  | { type: "give_coins"; to: ResidentId; amount: number; note?: string }
+  | {
+      type: "give_coins";
+      to: ResidentId;
+      amount: number;
+      note?: string;
+      /** Given in a red envelope, over Lunar New Year only (RFC 0035). A gift like any other. */
+      redEnvelope?: true;
+    }
   // Growing, making, and giving (RFC 0005). `label` and `note` are untrusted text the server
   // cleaned before logging it.
   | { type: "plant"; x: number; y: number; seed: Crop }

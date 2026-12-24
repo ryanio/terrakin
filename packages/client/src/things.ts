@@ -46,6 +46,7 @@ import {
   POTTERY,
   potName,
   RECIPES,
+  RED_ENVELOPE,
   type RecipeName,
   recipeOf,
   relativeDayWords,
@@ -798,9 +799,13 @@ export function coinsLine(e: CoinsEvent): string | null {
     case "grant":
       return e.amount > 0 ? `+${coins(n)} from a Town Hall grant.` : null;
     case "gift_in":
-      return `A gift of ${coins(n)} arrived.`;
+      return e.kind === RED_ENVELOPE
+        ? `A red envelope arrived, with ${coins(n)} in it.`
+        : `A gift of ${coins(n)} arrived.`;
     case "gift_out":
-      return `You gave ${coins(n)}.`;
+      return e.kind === RED_ENVELOPE
+        ? `You gave ${coins(n)} in a red envelope.`
+        : `You gave ${coins(n)}.`;
     default:
       return null;
   }

@@ -194,6 +194,14 @@ const BLOCK_LOOKS: Record<BlockKind, BlockLook> = {
   stocking: { color: hex(BLOCK_COLORS.stocking), height: 0.6, opacity: 1, form: "decor" },
   // Spring's and summer's decor (decision 0311), modelled in decor.ts.
   bird_bath: { color: hex(BLOCK_COLORS.bird_bath), height: 0.8, opacity: 1, form: "decor" },
+  // Lunar New Year's red lantern (RFC 0035), modelled in decor.ts. It glows after dark.
+  red_lantern: {
+    color: hex(BLOCK_COLORS.red_lantern),
+    height: 1.45,
+    opacity: 1,
+    form: "decor",
+    glow: { pool: 1.6 },
+  },
   beehive: { color: hex(BLOCK_COLORS.beehive), height: 0.7, opacity: 1, form: "decor" },
   // Made materials (RFC 0041): walls and windows crafted at a workbench. Each stands as tall as a
   // wood or stone wall, since that is what they are, and the two panes are windows, so they are

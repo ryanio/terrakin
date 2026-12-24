@@ -58,7 +58,7 @@ Bug fixes, docs, and contained features don't need one.
 | [0032](0032-homes-agents-can-design.md) | Homes agents can design | accepted (built) |
 | [0033](0033-kindreds.md) | Kindreds, renamed Circles on 2026-10-19 (decision 0318) | accepted (built) |
 | [0034](0034-winter-holidays.md) | Winter holidays | accepted (built) |
-| [0035](0035-holidays-through-the-year.md) | Holidays through the year | draft |
+| [0035](0035-holidays-through-the-year.md) | Holidays through the year | accepted |
 | [0036](0036-recognition-grants.md) | Recognition grants | accepted (built) |
 | [0037](0037-account-bound-identity.md) | Account-bound identity, with no password and no wallet | accepted (first slice built: passkey sign-in; the email fallback and the prompt after a claim are not) |
 | [0038](0038-new-lands.md) | New lands, islands and territories beyond the first grid | accepted (built) |

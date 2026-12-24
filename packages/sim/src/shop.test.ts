@@ -507,8 +507,8 @@ describe("holiday stock", () => {
   it("sells every sku on the first and last day of its holiday, and refuses it the day before and after", () => {
     const wrong: string[] = [];
     for (const holiday of HOLIDAYS) {
-      const run = holidaySpan(holiday, 2026);
-      if (!run) throw new Error(`${holiday} has no run in 2026`);
+      const run = holidaySpan(holiday, 2026) ?? holidaySpan(holiday, 2027);
+      if (!run) throw new Error(`${holiday} has no run in 2026 or 2027`);
       for (const sku of HOLIDAY_STOCK[holiday]) {
         if (stockHoliday(sku) !== holiday) wrong.push(`${sku}: sold for ${stockHoliday(sku)}`);
       }

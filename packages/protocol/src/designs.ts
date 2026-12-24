@@ -9,6 +9,7 @@ import {
 } from "@terrakin/sim";
 import { z } from "zod";
 import { DESIGN_IDS, DESIGN_TURNS, type DesignId, type DesignTurn } from "./design-ids";
+import { BlockKind as BlockKindSchema } from "./fields";
 import type { MapInput } from "./maps";
 import { GroundKind as GroundKindSchema, PlotMapView } from "./schemas";
 
@@ -439,8 +440,8 @@ export const DesignView = z.object({
   about: z.string(),
   options: z
     .object({
-      walls: z.array(z.enum(BLOCK_KINDS)),
-      windows: z.array(z.enum(BLOCK_KINDS)),
+      walls: z.array(BlockKindSchema),
+      windows: z.array(BlockKindSchema),
       path: z.array(GroundKindSchema),
     })
     .describe(

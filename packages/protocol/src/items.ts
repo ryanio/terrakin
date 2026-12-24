@@ -14,6 +14,7 @@ import {
   ITEMS,
   MATERIAL_KINDS,
   MATERIAL_RECIPES,
+  onCalendar,
   POND,
   POTTERY,
   RECIPES,
@@ -182,7 +183,7 @@ const needsOf = (needs: Partial<Record<StackKind, number>>) =>
 
 /** The whole catalog, from the sim's data. */
 export const ITEM_CATALOG: ItemCatalog = {
-  items: ITEM_KINDS.map((kind) => ({ kind, ...ITEM_INFO[kind] })),
+  items: ITEM_KINDS.filter(onCalendar).map((kind) => ({ kind, ...ITEM_INFO[kind] })),
   crops: CROPS.map((crop) => ({ crop, ...CROP_INFO[crop] })),
   recipes: [
     ...GOOD_KINDS.map((recipe) => ({

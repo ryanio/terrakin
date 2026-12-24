@@ -40,7 +40,7 @@ Each system's module holds its numbers in one exported constant (`ECONOMY`, `ITE
 - `stepFrom` is the one rule for a step: eight directions, never off the world, into a block, onto a solid building, or diagonally past a corner. Every `move`, putter step, and routine stroll is checked with it.
 - Every refusal for a place too far away ends with the walk that fixes it, through `walkOrWhy` (`outOfReachHere` in `floors.ts` for the shared `out_of_reach`), never a straight line. `reach.test.ts` sends each such command from behind the starter hut, follows the refusal's walk, and sends it again; a new command that checks reach goes in its table.
 - Planners (`planPutter`, `planStroll`, `visitTile`, `joinTile`, the land and way plans) run on the server and their result is logged with the input. The sim checks the logged result and never runs a planner, so improving one never changes how a log replays. `PUTTER_MAX_STEPS` may go up but never down.
-- `biomeAt`, `seasonOf`, holidays, `weatherAt`, `timeOfDayAt`, and the day words are pure functions of position or day: never state, never in the log. Changing the biome map or the calendar changes replay; `biome.test.ts`, `weather.test.ts`, and `hanukkah.test.ts` pin them. Fishing reads the weather only from the copy the server logs with each cast.
+- `biomeAt`, `seasonOf`, holidays, `weatherAt`, `timeOfDayAt`, and the day words are pure functions of position or day: never state, never in the log. Changing the biome map or the calendar changes replay; `biome.test.ts`, `weather.test.ts`, `hanukkah.test.ts`, and `lunar.test.ts` pin them. Fishing reads the weather only from the copy the server logs with each cast.
 - `palette.ts` is presentation only: no rule reads it, and the client, the 3D views, and the plot photos all draw from it. Residents see a world day in words (`day-words.ts`), never its number.
 - Append-only lists: new patterns go on the end of `PRINTS`, new wear slots on the end of `WEAR_SLOTS`, partner wear on the end of `WEAR_ITEMS`, new holidays on the end of `HOLIDAYS`, new blocks on the end of `BLOCK_KINDS`, new stacks on the end of `STACK_KINDS`, so older records sort and hash the same. `jobs.test.ts` pins that a new holiday moves no logged day's board.
 - Whatever lists wear for everyone leaves out earned wear (`isEarnedWear`) and job wear (`isJobWear`).
@@ -232,6 +232,7 @@ Each system's module holds its numbers in one exported constant (`ECONOMY`, `ITE
 
 ## Holidays
 
+- A holiday not in `HOLIDAYS` never runs: its stock and actions are refused, and the docs and the API's schemas leave its things out (`isListed`, `onCalendar`). That's how one is built and tested before Ryan has read it; `withHolidays` in `test-support.ts` runs a test on a calendar with it or without. Adding its name to `HOLIDAYS`, `pnpm gen`, and a CHANGELOG entry turn it on ([decision 0446](../../docs/knowledge/decisions/0446-lunar-new-year-s-numbers-and-a-holiday-built-before-it-s-on-.md)).
 - A trick-or-treat night may be added but never taken away, since logged knocks replay only while their day counts. `src/fixtures/halloween-log.ts` pins it.
 - A wrapped present is held by its giver until opened, and `present_given` never says what's in it. `christmas.test.ts`, `thanksgiving.test.ts`, and `newyear.test.ts` cover each refusal leaving the world as it was.
 

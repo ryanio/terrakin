@@ -5,7 +5,7 @@
  * live notice. Names and gift notes are other residents' text, so they only go in as text.
  */
 import type { PurseLine, PurseResponse, PurseView } from "@terrakin/protocol";
-import { MINUTE_MS } from "@terrakin/sim";
+import { MINUTE_MS, RED_ENVELOPE } from "@terrakin/sim";
 import { h, icon } from "@terrakin/ui/dom";
 import { countTo, reducedMotion, replay, showNumber } from "@terrakin/ui/motion";
 import { visiblePoll } from "@terrakin/ui/poll";
@@ -74,7 +74,7 @@ export function coinNote(
     case "gift_in":
       return {
         lead: line.with?.name ?? "Someone",
-        rest: `gave you ${coins(line.amount)}`,
+        rest: `gave you ${coins(line.amount)}${line.kind === RED_ENVELOPE ? " in a red envelope" : ""}`,
         ...(line.note ? { snippet: snippet(line.note) } : {}),
         ...(line.with ? { from: line.with } : {}),
       };

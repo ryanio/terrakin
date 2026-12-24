@@ -11,6 +11,7 @@ import {
   HEARTH_DOOR,
   hanukkahNight,
   holidaysOf,
+  inHoliday,
   isDecorKind,
   isFurnitureKind,
   isReady,
@@ -86,6 +87,7 @@ import {
   paintTownMark,
   roomThingGlows,
 } from "./render/decor";
+import { paintRedLantern } from "./render/decor-lunar";
 import { lightBulbs, paintPresents } from "./render/decor-winter";
 import { paintEdge } from "./render/edges";
 import { type BurstMark, paintBurst } from "./render/fireworks";
@@ -761,6 +763,11 @@ export function render(
         taken: (x, y) =>
           mirror.blocks.has(tileKey(x, y)) || mirror.isTownHall(x, y) || mirror.isShop(x, y),
       });
+  // Red ones over Lunar New Year (RFC 0035), and past midnight on the Lantern Festival's night.
+  const today = mirror.day;
+  const red =
+    today !== undefined && [today, today - 1].some((day) => inHoliday("lunar_new_year", day));
+  const paintEventLantern = red ? paintRedLantern : paintLantern;
   for (const l of lanternsOut) {
     if (l.x < x0 || l.x > x1 || l.y < y0 || l.y > y1) continue;
     const { sx, sy } = tileToScreen(cam, l.x, l.y);
@@ -777,7 +784,7 @@ export function render(
       ctx.fillRect(shade.sx - scale, shade.sy - scale, scale * 2, scale * 2);
       lanterns.push(shade);
     }
-    paintLantern(ctx, left, top, size);
+    paintEventLantern(ctx, left, top, size);
   }
 
   // ---- game tables (RFC 0011): a table with a die on it, glowing while a game plays ----
@@ -1260,6 +1267,8 @@ export function render(
     const holidays = mirror.day === undefined ? [] : holidaysOf(mirror.day);
     const halloween = holidays.includes("halloween");
     const midwinter = holidays.includes("midwinter");
+    // Lunar New Year's (RFC 0035): a red dusk, and a little gold in the night.
+    const lunar = holidays.includes("lunar_new_year");
     const evening = dayPhase > 0.25 && dayPhase < 0.75;
     if (golden > 0.02) {
       ctx.fillStyle =
@@ -1267,7 +1276,9 @@ export function render(
           ? `rgba(236, 120, 44, ${(0.17 * golden).toFixed(3)})`
           : midwinter && evening
             ? `rgba(250, 196, 90, ${(0.22 * golden).toFixed(3)})`
-            : `rgba(242, 146, 82, ${(0.13 * golden).toFixed(3)})`;
+            : lunar && evening
+              ? `rgba(228, 74, 52, ${(0.17 * golden).toFixed(3)})`
+              : `rgba(242, 146, 82, ${(0.13 * golden).toFixed(3)})`;
       ctx.fillRect(0, 0, width, height);
     }
     if (night > 0.02) {
@@ -1285,6 +1296,10 @@ export function render(
       ctx.fillRect(0, 0, width, height);
       if (halloween) {
         ctx.fillStyle = `rgba(96, 36, 132, ${(0.08 * night).toFixed(3)})`;
+        ctx.fillRect(0, 0, width, height);
+      }
+      if (lunar) {
+        ctx.fillStyle = `rgba(240, 170, 60, ${(0.06 * night).toFixed(3)})`;
         ctx.fillRect(0, 0, width, height);
       }
     }

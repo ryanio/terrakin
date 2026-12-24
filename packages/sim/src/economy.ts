@@ -1,4 +1,5 @@
 import { coinCount as coins, isWhole, oneTimeSwitch, refuse } from "./check";
+import { HOLIDAY_INFO, holidayDates, inHoliday } from "./holiday";
 import { isOwnableKey, residentById } from "./own";
 import type {
   CoinReason,
@@ -630,7 +631,10 @@ export function economyTownsfolkChange(state: WorldState, ids: ResidentId[]): Mu
 
 // ---------- gifts ----------
 
-/** `give_coins {to, amount, note?}`. */
+/** The `kind` on both purse lines of coins given in a red envelope (RFC 0035). */
+export const RED_ENVELOPE = "red_envelope";
+
+/** `give_coins {to, amount, note?, redEnvelope?}`. */
 export function checkGive(
   state: WorldState,
   actor: ResidentId,
@@ -639,9 +643,18 @@ export function checkGive(
   const econ = state.economy;
   const day = state.day;
   if (!econ || day === undefined) return refuse("economy_closed", "Coins aren't open yet.");
-  const { to, amount, note } = command;
+  const { to, amount, note, redEnvelope } = command;
   if (!isWhole(amount) || amount < 1) {
     return refuse("invalid_amount", "Give a whole number of coins, at least 1.");
+  }
+  if (redEnvelope !== undefined && redEnvelope !== true) {
+    return refuse("invalid_gift", "redEnvelope is true, or left out.");
+  }
+  if (redEnvelope && !inHoliday("lunar_new_year", day)) {
+    return refuse(
+      "out_of_holiday",
+      `Red envelopes are for ${HOLIDAY_INFO.lunar_new_year.name}, ${holidayDates("lunar_new_year", day)} (UTC). You can give coins without one any day.`,
+    );
   }
   if (note !== undefined && (typeof note !== "string" || note.length > ECONOMY.noteMax)) {
     return refuse("invalid_gift", `A note is text, at most ${ECONOMY.noteMax} characters.`);
@@ -691,6 +704,8 @@ export function checkGive(
   }
   const at = { seq: state.seq + 1, day };
   const withNote = typeof note === "string" && note !== "" ? { note } : {};
+  // A red envelope is this same gift with its lines marked, so every cap above holds for it.
+  const inRed = redEnvelope ? { kind: RED_ENVELOPE } : {};
   return () => {
     if (!paired) {
       econ.today.given[actor] = given + amount;
@@ -698,8 +713,8 @@ export function checkGive(
     }
     if (fromTownsfolk) econ.today.fromTownsfolk[to] = tipped + amount;
     return [
-      movePurse(econ, actor, -amount, "gift_out", at, { with: to, ...withNote }),
-      movePurse(econ, to, amount, "gift_in", at, { with: actor, ...withNote }),
+      movePurse(econ, actor, -amount, "gift_out", at, { with: to, ...withNote, ...inRed }),
+      movePurse(econ, to, amount, "gift_in", at, { with: actor, ...withNote, ...inRed }),
     ];
   };
 }

@@ -172,6 +172,14 @@ describe("Midwinter's evenings (RFC 0022)", () => {
     expect(night.glow).toBeCloseTo(1.2);
     expect(lightAt(DUSK, CLEAR, "midwinter").glow).toBeGreaterThan(lightAt(DUSK, CLEAR).glow);
   });
+
+  it("turns the dusk red for Lunar New Year, and never the noon", () => {
+    const red = (hex: number) => (hex >> 16) - ((hex >> 8) & 0xff);
+    expect(lightAt(NOON, CLEAR, "lunar_new_year")).toEqual(lightAt(NOON, CLEAR));
+    expect(red(lightAt(DUSK, CLEAR, "lunar_new_year").horizon)).toBeGreaterThan(
+      red(lightAt(DUSK, CLEAR).horizon),
+    );
+  });
 });
 
 describe("what glows after dark", () => {

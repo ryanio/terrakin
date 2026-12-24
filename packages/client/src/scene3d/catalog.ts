@@ -39,6 +39,8 @@ const ITEM_TEMPLATES = [
   "dreidel",
   // Midwinter's stocking (RFC 0034).
   "stocking",
+  // Lunar New Year's red lantern (RFC 0035).
+  "red_lantern",
 ] as const;
 export type ItemTemplate = (typeof ITEM_TEMPLATES)[number];
 

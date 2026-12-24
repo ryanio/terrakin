@@ -4,6 +4,7 @@ import { edgesOn } from "./edges";
 import { eventHeld } from "./events";
 import { blocksOn } from "./floors";
 import { type Grade, gradeAt, gradesOn, type PastPlain, unitKey } from "./grades";
+import { HOLIDAYS, type Holiday } from "./holiday";
 import { inventoryMaxOf, inventorySize, type StackKind } from "./items";
 import { isMaterialKind, MATERIAL_KINDS } from "./materials";
 import { roofNeeds } from "./roofs";
@@ -203,3 +204,27 @@ export function expectMaterialsHold<T extends { ok: boolean }>(state: WorldState
   expect(wrong).toEqual([]);
   return result;
 }
+
+/**
+ * Run `body` with exactly `holidays` on the calendar, for a holiday that's built and waiting to go
+ * on it. Only what reads `HOLIDAYS` as it runs sees them, not a list built from it on import.
+ */
+export async function withHolidays<T>(
+  holidays: readonly Holiday[],
+  body: () => T | Promise<T>,
+): Promise<T> {
+  const calendar = HOLIDAYS as unknown as Holiday[];
+  const before = [...calendar];
+  calendar.splice(0, calendar.length, ...holidays);
+  try {
+    return await body();
+  } finally {
+    calendar.splice(0, calendar.length, ...before);
+  }
+}
+
+/** The calendar with Lunar New Year on it, and without, whichever it has today. */
+export const LUNAR_OFF: readonly Holiday[] = HOLIDAYS.filter(
+  (h: Holiday) => h !== "lunar_new_year",
+);
+export const LUNAR_ON: readonly Holiday[] = [...LUNAR_OFF, "lunar_new_year"];

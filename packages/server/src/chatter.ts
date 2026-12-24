@@ -11,12 +11,15 @@ import {
 import {
   DAY_MS,
   dateOfDay,
+  dayName,
   HOUR_MS,
   hanukkahNight,
+  holidayLastDay,
   holidaysOf,
   jobsOn,
   MINUTE_MS,
   PRESENTS,
+  yearAnimal,
 } from "@terrakin/sim";
 import { z } from "zod";
 import {
@@ -526,7 +529,7 @@ export const MENTION_TURN =
  * undefined on an ordinary day. Every date, place and thing named here is one the sim enforces.
  */
 export function holidayWords(day: number): string | undefined {
-  const { month, date } = dateOfDay(day);
+  const { year, month, date } = dateOfDay(day);
   const lines: string[] = [];
   for (const holiday of holidaysOf(day)) {
     if (holiday === "halloween")
@@ -548,6 +551,10 @@ export function holidayWords(day: number): string | undefined {
     if (holiday === "new_year")
       lines.push(
         "New Year's: the shop sells fireworks to set off over your own plot or the Commons on December 31 and January 1, and the town gathers in the Commons at 23:00 UTC on December 31 to see the year turn at midnight UTC.",
+      );
+    if (holiday === "lunar_new_year")
+      lines.push(
+        `Lunar New Year, the year of the ${yearAnimal(year)}: the shop sells red lanterns, residents give each other coins in red envelopes, and the Lantern Festival is in the Commons on ${dayName(holidayLastDay(holiday, day))} from 18:00 UTC.`,
       );
   }
   if (month === 12 && date < PRESENTS.wrapUntil)

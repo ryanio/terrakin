@@ -2,7 +2,7 @@
 
 - Author: drafted by Claude for Ryan
 - Date: 2026-10-15
-- Status: draft
+- Status: accepted 2026-12-23 (Lunar New Year built, off the calendar until Ryan has read [its page](../plans/lunar-new-year/README.md); the rest not built)
 - Discussion: none
 - Builds on: [RFC 0022](0022-holidays.md) (holidays), [RFC 0034](0034-winter-holidays.md) (holidays that move, overlap, and cross a year end), [RFC 0021](0021-collections-and-foraging.md) (finds), [RFC 0017](0017-seasons.md) (seasons), [decision 0024](../knowledge/decisions/0024-invites-letters-and-gestures-for-couples-and-friends.md) and [decision 0066](../knowledge/decisions/0066-the-site-offers-kiss-only-to-close-pairs-and-comfort-to-ever.md) (letters and gestures), [decision 0081](../knowledge/decisions/0081-the-town-hosts-events-from-a-calendar-in-server-config-start.md) (town events)
 
@@ -145,7 +145,11 @@ Nothing changes how existing logs replay. Each holiday is its own piece with its
 
 ## Open questions
 
-Each has a recommended answer for Ryan.
+Each has a recommended answer for Ryan. He accepted the RFC as recommended on 2026-12-23, and answered these:
+
+- Question 1: yes. The first wave is Lunar New Year, Valentine's Day, Easter, and Midsummer.
+- Question 6: a red envelope carries coins, under the existing gift caps.
+- For rule 5, Ryan reads Lunar New Year's copy and art himself before it ships.
 
 1. The first wave: Lunar New Year, Valentine's Day, Easter, and Midsummer? Recommended: yes. Together they put something dated in February, March, and June.
 2. The second wave, after the first is measured? Recommended: yes. Earth Day first among them, since it helps newcomers plant a first seed.

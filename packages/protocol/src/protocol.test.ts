@@ -36,6 +36,7 @@ import {
   type Job,
   jobUnlocks,
   lotBounds,
+  onCalendar,
   PATTERNS,
   PET_COATS,
   PET_KINDS,
@@ -1339,7 +1340,7 @@ describe("GET /v1/catalog", () => {
     const [jam] = CATALOG_VIEW.familyRecipes;
     expect(jam).toMatchObject({ id: "jam", name: "Jam", family: "fruit", count: 3 });
     for (const made of jam?.makes ?? []) expect(kind(made)?.recipe?.familyRecipe).toBe("jam");
-    expect(CATALOG_VIEW.kinds.map((k) => k.kind)).toEqual(ITEM_KINDS);
+    expect(CATALOG_VIEW.kinds.map((k) => k.kind)).toEqual(ITEM_KINDS.filter(onCalendar));
   });
 
   it("is versioned by a hash of everything else in it, 8 hex characters long", () => {

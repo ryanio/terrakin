@@ -38,6 +38,7 @@ import {
   isTurnable,
   MATERIAL_KINDS,
   type MaterialKind,
+  onCalendar,
   PAST_PLAIN,
   type PastPlain,
   type StackKind,
@@ -77,7 +78,7 @@ export type HeldKind = DecorKind | FurnitureKind | MaterialKind;
 /** Every held block in the Furniture tab, in its order: furniture, then the shop's decor. */
 export const HELD_KINDS: readonly (DecorKind | FurnitureKind)[] = [
   ...FURNITURE_KINDS,
-  ...DECOR_KINDS,
+  ...DECOR_KINDS.filter(onCalendar),
 ];
 
 /** What you hold, by kind, as far as the build bar needs: kinds at 0 are left out. */

@@ -3,7 +3,9 @@
  * and your last ins and outs. Names and gift notes are other residents' words: textContent only.
  */
 import type { PurseLine, PurseResponse } from "@terrakin/protocol";
+import { dateOfDay, RED_ENVELOPE, yearAnimal } from "@terrakin/sim";
 import { h, icon } from "@terrakin/ui/dom";
+import { redEnvelopeArt } from "@terrakin/ui/item-art";
 import { profilePath } from "@terrakin/ui/paths";
 import { avatarEl } from "@terrakin/ui/people";
 import { itemRow, itemRows, pageLayout } from "@terrakin/ui/ui";
@@ -31,9 +33,9 @@ export function lineLabel(
     case "welcome":
       return "Welcome gift for your first plot";
     case "gift_in":
-      return `A gift from ${who}`;
+      return line.kind === RED_ENVELOPE ? `A red envelope from ${who}` : `A gift from ${who}`;
     case "gift_out":
-      return `Your gift to ${who}`;
+      return line.kind === RED_ENVELOPE ? `Your red envelope to ${who}` : `Your gift to ${who}`;
     case "budget":
       return "Today's townsfolk budget";
     case "budget_return":
@@ -102,7 +104,14 @@ function lineItem(line: PurseLine): HTMLLIElement {
       : h("span", { class: "purse-line-mark", attrs: { "aria-hidden": "true" } }, icon("coin")),
     name: lineLabel(line),
     lines: [line.note ?? null],
-    trail: h("span", { class: "purse-line-amount", text: signed(line.amount) }),
+    trail: h(
+      "span",
+      { class: "purse-line-amount" },
+      line.kind === RED_ENVELOPE
+        ? redEnvelopeArt(yearAnimal(dateOfDay(line.day).year), { className: "purse-line-envelope" })
+        : null,
+      signed(line.amount),
+    ),
   });
 }
 

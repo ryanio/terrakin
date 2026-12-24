@@ -33,6 +33,7 @@ import {
   RECIPE_PAGE,
   WEAR_ITEMS,
   type WearItem,
+  type YearAnimal,
 } from "@terrakin/sim";
 import { escapeHtml } from "workers-start/mail";
 import {
@@ -57,6 +58,7 @@ import {
   EARNED_HEX,
   HALLOWEEN_HEX,
   HANUKKAH_HEX,
+  LUNAR_HEX,
   leafPath,
   mediaUrlOf,
   RESIDENT_COLOR_HEX,
@@ -1953,6 +1955,166 @@ function leafGarland(): ArtShape[] {
     ...[0.14, 0.32, 0.5, 0.68, 0.86].map(leaf),
   ];
 }
+
+// ---------- Lunar New Year (RFC 0035) ----------
+
+/** A round red silk lantern with gold ribs and caps, and a gold tassel. */
+function redLantern(): ArtShape[] {
+  const K = LUNAR_HEX;
+  return [
+    shadow(9, 45),
+    circle(24, 22, 18, K.silk, { opacity: 0.16 }),
+    line("M24 2.5v6", K.goldDark, 1.6),
+    ellipse(24, 22, 15, 12, K.silk, out()),
+    path("M24 10c-9 4-9 20 0 24M24 10c9 4 9 20 0 24M24 10v24", "none", {
+      stroke: K.gold,
+      "stroke-width": 1.2,
+    }),
+    shine(15.5, 17, 3.4, 1.6, -50),
+    rect(18, 7.5, 12, 4, 1.5, K.gold, out({ "stroke-width": 1 })),
+    rect(18, 32.5, 12, 4, 1.5, K.gold, out({ "stroke-width": 1 })),
+    line("M24 36.5v3", K.goldDark, 1.6),
+    path("M21.6 39.5h4.8l1 6h-6.8z", K.gold, out({ "stroke-width": 0.8 })),
+  ];
+}
+
+/**
+ * The year's animal as a paper cut: a gold face on the red of an envelope, its marks cut out in
+ * red. Each is drawn about (24, 27), in a circle 8 across from the middle.
+ */
+const ANIMAL_CUTS: Readonly<Record<YearAnimal, () => ArtShape[]>> = (() => {
+  const G = LUNAR_HEX.gold;
+  const R = LUNAR_HEX.paper;
+  const eyes = (y = 26, d = 2.1) => [circle(24 - d, y, 0.75, R), circle(24 + d, y, 0.75, R)];
+  const pair = (at: (side: 1 | -1) => ArtShape) => [at(-1), at(1)];
+  const cut = (d: string, w = 0.8) => line(d, R, w);
+  return {
+    rat: () => [
+      ...pair((s) => circle(24 + s * 4.6, 22.4, 3.2, G)),
+      ...pair((s) => circle(24 + s * 4.6, 22.4, 1.6, R)),
+      path("M18.6 26c0-6 10.8-6 10.8 0 0 4-3.6 7.6-5.4 7.6S18.6 30 18.6 26z", G),
+      ...eyes(26.4),
+      circle(24, 32, 0.9, R),
+      line("M17 29.6l3.4.6M17.4 32l3-.8M31 29.6l-3.4.6M30.6 32l-3-.8", G, 0.6),
+    ],
+    ox: () => [
+      path("M19.5 23c-4 .4-6-2-5.5-6 1.4 2.6 3.6 3.4 6.5 3.2z", G),
+      path("M28.5 23c4 .4 6-2 5.5-6-1.4 2.6-3.6 3.4-6.5 3.2z", G),
+      path("M19 21h10l-.8 8h-8.4z", G),
+      ellipse(24, 31, 5, 3.4, G),
+      ...eyes(25),
+      ...pair((s) => circle(24 + s * 1.9, 31, 0.8, R)),
+    ],
+    tiger: () => [
+      ...pair((s) => circle(24 + s * 5, 21.6, 2.4, G)),
+      circle(24, 27, 7, G),
+      cut("M24 20.6v2.6M21.6 21.2l.6 2M26.4 21.2l-.6 2"),
+      cut("M17.6 27.4h2.6M17.9 29.6l2.4-.6M30.4 27.4h-2.6M30.1 29.6l-2.4-.6"),
+      ...eyes(26, 2.4),
+      path("M22.8 29h2.4L24 30.4z", R),
+      cut("M24 30.4c-.4 1.4-1.8 1.6-2.6 1M24 30.4c.4 1.4 1.8 1.6 2.6 1", 0.7),
+    ],
+    rabbit: () => [
+      ellipse(21.2, 20.4, 1.9, 5.6, G),
+      ellipse(26.8, 20.4, 1.9, 5.6, G),
+      ellipse(21.2, 20.8, 0.7, 3.6, R),
+      ellipse(26.8, 20.8, 0.7, 3.6, R),
+      circle(24, 29, 5.6, G),
+      ...eyes(28.4),
+      path("M23.2 30.2h1.6L24 31.2z", R),
+      cut("M24 31.2v1.4", 0.6),
+    ],
+    dragon: () => [
+      line("M20.6 22.6l-2.6-5M19.4 20.2l-3-.4M27.4 22.6l2.6-5M28.6 20.2l3-.4", G, 1.5),
+      path("M17.6 24l-2.6 1.6 2.4 1.2-1.8 2.2 3.4.4zM30.4 24l2.6 1.6-2.4 1.2 1.8 2.2-3.4.4z", G),
+      path("M18.8 22h10.4l-1 6.6h-8.4z", G),
+      ellipse(24, 31, 5.2, 3, G),
+      ...eyes(25.4, 2.3),
+      ...pair((s) => circle(24 + s * 1.7, 30.4, 0.8, R)),
+      line("M19.2 31.6c-2 .4-3 1.6-3 3M28.8 31.6c2 .4 3 1.6 3 3", G, 0.8),
+    ],
+    snake: () => [
+      line("M18.5 33.5h9a3.2 3.2 0 0 0 0-6.4h-6a3.1 3.1 0 0 1 0-6.2h3", G, 3),
+      ellipse(26.5, 20.7, 3.4, 2.5, G),
+      circle(27.2, 20.1, 0.7, R),
+      line("M29.8 21l2.6.2M31.2 21.1l1.4-1", G, 0.7),
+      cut("M20.5 33.5h.1M24 33.5h.1M25 27.1h.1M22 27.1h.1", 1.2),
+    ],
+    horse: () => [
+      path("M20.4 21.5l-.6-4.5 3 3zM27.6 21.5l.6-4.5-3 3z", G),
+      path("M19.8 20.6h8.4l-1.2 11.2c-.4 3-5.6 3-6 0z", G),
+      path("M24 18.6l2 3.6-2 4.4-2-4.4z", R),
+      path("M24 19.4l1.3 2.8-1.3 3.2-1.3-3.2z", G),
+      ...eyes(25, 2.7),
+      ...pair((s) => circle(24 + s * 1.4, 31.6, 0.7, R)),
+    ],
+    goat: () => [
+      line("M21 21.5c-2-3.5-6.5-2.5-6.2 1.2.2 2.4 2.8 2.8 3.2 1", G, 1.9),
+      line("M27 21.5c2-3.5 6.5-2.5 6.2 1.2-.2 2.4-2.8 2.8-3.2 1", G, 1.9),
+      path("M19.6 21.5h8.8l-1.6 8.5c-.6 2-5 2-5.6 0z", G),
+      path("M22.4 31.2h3.2L24 35.4z", G),
+      path("M19.8 24.5l-3.4 2 3.6 1zM28.2 24.5l3.4 2-3.6 1z", G),
+      ...eyes(25),
+      cut("M22.9 29.2L24 30l1.1-.8", 0.7),
+    ],
+    monkey: () => [
+      ...pair((s) => circle(24 + s * 6.4, 26.6, 2.5, G)),
+      ...pair((s) => circle(24 + s * 6.4, 26.6, 1.1, R)),
+      circle(24, 26.6, 6.4, G),
+      path(
+        "M24 23.4c-1.6-1.8-4.8-.6-4.6 2 .1 1.6 1 2 1 3.6 0 3.6 7.2 3.6 7.2 0 0-1.6.9-2 1-3.6.2-2.6-3-3.8-4.6-2z",
+        "none",
+        { stroke: R, "stroke-width": 0.8 },
+      ),
+      ...eyes(26.2, 1.9),
+      cut("M22.2 30c1 1 2.6 1 3.6 0", 0.7),
+    ],
+    rooster: () => [
+      path("M20 21c-.6-3 1.6-4 2.4-2 .4-2.6 3-2.6 3.2 0 1.2-1.8 3.2-.4 2.4 2z", G),
+      path("M19.4 24.5c0-5 8.6-5 8.6 0 0 3 2.5 5 3.5 9.5H18c1-3.5 1.4-6 1.4-9.5z", G),
+      path("M19.6 24l-4.2 1.6 4.2 1.4z", G),
+      path("M18.9 28c-1.8 1.6-1 3.8.6 3.4z", G),
+      circle(22.3, 24, 0.9, R),
+      cut("M22 29.5c1.5 1.2 3 1.2 4.5 0M21.5 32c1.8 1.2 4 1.2 5.8 0", 0.7),
+    ],
+    dog: () => [
+      ellipse(24, 27, 5.4, 6, G),
+      path("M20 21.5c-4-1-5.5 3-4.5 8 2 .6 3.4-1.5 3.6-4.5z", G),
+      path("M28 21.5c4-1 5.5 3 4.5 8-2 .6-3.4-1.5-3.6-4.5z", G),
+      ...eyes(25.6),
+      ellipse(24, 28.8, 1.5, 1, R),
+      cut("M24 29.8v1.2M22.4 31.2c1 .8 2.2.8 3.2 0", 0.7),
+    ],
+    pig: () => [
+      path("M18.6 22.5l-1.4-4.5 4.6 2zM29.4 22.5l1.4-4.5-4.6 2z", G),
+      circle(24, 27, 6.8, G),
+      ...eyes(25, 2.8),
+      ellipse(24, 29, 3, 2.1, "none", { stroke: R, "stroke-width": 0.8 }),
+      ...pair((s) => circle(24 + s * 1.1, 29, 0.6, R)),
+    ],
+  };
+})();
+
+/** A red envelope with a gold edge and the year's animal on it, its flap folded down. */
+export function redEnvelopeShapes(animal: YearAnimal): ArtShape[] {
+  const K = LUNAR_HEX;
+  return [
+    shadow(12, 45.5),
+    rect(11, 3, 26, 41, 2.5, K.paper, out()),
+    path(
+      "M11.5 5.5c0-1.5 1-2 2-2h21c1 0 2 .5 2 2L24 14.5z",
+      K.paperDark,
+      out({ "stroke-width": 1 }),
+    ),
+    circle(24, 14, 1.8, K.gold),
+    rect(13, 38.5, 22, 1.2, 0.6, K.gold),
+    ...ANIMAL_CUTS[animal](),
+  ];
+}
+
+/** `redEnvelopeShapes` as an SVG. */
+export const redEnvelopeArt = (animal: YearAnimal, opts: ItemArtOptions = {}): SVGSVGElement =>
+  shapesArt("red_envelope", redEnvelopeShapes(animal), opts);
 
 // ---------- Hanukkah (RFC 0034) ----------
 
@@ -3934,6 +4096,7 @@ const DRAWN: Readonly<Partial<Record<ItemKind, () => ArtShape[]>>> = {
   sufganiyah,
   stocking,
   firework,
+  red_lantern: redLantern,
   clay,
   bowl: () => potShapes("bowl"),
   vase: () => potShapes("vase"),

@@ -82,6 +82,7 @@ export const PLOT_DECOR = [
   "stocking",
   "bird_bath",
   "beehive",
+  "red_lantern",
 ] as const;
 export type PlotDecor = (typeof PLOT_DECOR)[number];
 
@@ -1122,6 +1123,9 @@ const LEAVES = ["#e0a33a", "#a8382c", "#d47a2a", "#b85a2a"] as const;
 const BRASS_DARK = "#9c7a2e";
 const CANDLE = "#f4f1e8";
 const DREIDEL_LIGHT = "#6f97d0";
+/** Lunar New Year's gold (RFC 0035), as `LUNAR_HEX`. The red lantern's silk is its `fill`. */
+const LUNAR_GOLD = "#f0c04a";
+const LUNAR_GOLD_DARK = "#b8862a";
 /** A maple leaf, point up, as `LEAF_POINTS` in `packages/ui/src/looks.ts`: half its width is 1. */
 const LEAF_POINTS: readonly (readonly [number, number])[] = [
   [0, -1],
@@ -1431,6 +1435,18 @@ function decorSvg(
       `<path d="M${X(0.5)} ${Y(0.8)}V${Y(0.44)}" stroke="${fill}" stroke-width="0.04"/>`,
       ...arms,
       ...candles,
+    ];
+  }
+  if (kind === "red_lantern") {
+    const cx = X(0.5);
+    return [
+      shade,
+      `<path d="M${X(0.2)} ${Y(0.92)}V${Y(0.1)}H${X(0.5)}V${Y(0.2)}" fill="none" stroke="${WOOD_DARK}" stroke-width="0.06" stroke-linecap="round" stroke-linejoin="round"/>`,
+      `<rect x="${X(0.26)}" y="${Y(0.24)}" width="0.48" height="0.4" rx="0.2" fill="${fill}" ${stroke}/>`,
+      `<path d="M${cx} ${Y(0.24)}V${Y(0.64)}M${X(0.42)} ${Y(0.25)}Q${X(0.33)} ${Y(0.44)} ${X(0.42)} ${Y(0.63)}M${X(0.58)} ${Y(0.25)}Q${X(0.67)} ${Y(0.44)} ${X(0.58)} ${Y(0.63)}" fill="none" stroke="${LUNAR_GOLD}" stroke-width="0.025"/>`,
+      `<rect x="${X(0.39)}" y="${Y(0.19)}" width="0.22" height="0.07" rx="0.02" fill="${LUNAR_GOLD}"/>`,
+      `<rect x="${X(0.39)}" y="${Y(0.62)}" width="0.22" height="0.07" rx="0.02" fill="${LUNAR_GOLD}"/>`,
+      `<path d="M${cx} ${Y(0.69)}V${Y(0.84)}" stroke="${LUNAR_GOLD_DARK}" stroke-width="0.05" stroke-linecap="round"/>`,
     ];
   }
   if (kind === "dreidel") {

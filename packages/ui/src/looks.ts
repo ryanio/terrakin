@@ -159,6 +159,21 @@ export const HANUKKAH_HEX = {
 } as const;
 
 /**
+ * Lunar New Year's colors (RFC 0035), as the item pictures, the map, the 3D views, and plot photos
+ * draw them.
+ */
+export const LUNAR_HEX = {
+  /** The red lantern: its silk, the silk's shade, and its gold ribs, caps and tassel. */
+  silk: BLOCK_COLORS.red_lantern,
+  silkDark: "#9e1f22",
+  gold: "#f0c04a",
+  goldDark: "#b8862a",
+  /** The red envelope: its paper, and the flap's shade. */
+  paper: "#cf2b2b",
+  paperDark: "#a81f22",
+} as const;
+
+/**
  * Earned wear's colors, as the 2D figure, the item pictures, and the 3D figures draw them: one
  * garment a skill (RFC 0029), and the town satchel that comes with jobs finished (RFC 0030). A
  * garment with a color of its own (`wearStyle`) uses that instead of its main color here.

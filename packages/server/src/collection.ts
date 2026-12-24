@@ -35,6 +35,7 @@ import {
   isShownThing,
   isTownsfolk,
   kindsIn,
+  onCalendar,
   potName,
   potterOf,
   residentById,
@@ -132,7 +133,7 @@ function collectionView(
 ): CollectionView {
   const groups: CollectionGroup[] = [];
   for (const [family, info] of Object.entries(FAMILIES) as [Family, FamilyInfo][]) {
-    const kinds = kindsIn(family);
+    const kinds = kindsIn(family).filter(onCalendar);
     if (kinds.length === 0 || hidden.includes(family)) continue;
     groups.push(
       group(

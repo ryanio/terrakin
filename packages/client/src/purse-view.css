@@ -24,6 +24,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+.purse-line-envelope {
+  margin-inline-end: var(--space-2xs);
+  vertical-align: middle;
+}
+
 .purse-line.in .purse-line-amount {
   color: var(--coin-deep);
 }

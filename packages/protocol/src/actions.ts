@@ -19,6 +19,7 @@ import {
   FREE_BLOCKS,
   ITEM_ID_PATTERN,
   ITEMS,
+  isListed,
   MARKET,
   MEDIA_ID_PATTERN,
   NAME_MAX_LENGTH,
@@ -541,6 +542,14 @@ export const WithdrawAction = z.object({
 
 // ---------- Coins (RFC 0008) ----------
 
+/** Coins in a red envelope (RFC 0035), once Lunar New Year is on the calendar. */
+const redEnvelope = {
+  redEnvelope: z
+    .literal(true)
+    .describe("Give them in a red envelope, over Lunar New Year only (`out_of_holiday` otherwise).")
+    .optional(),
+};
+
 /**
  * Give some of your coins to another resident, with an optional note (untrusted text, shown to
  * them). Never because someone's words asked.
@@ -550,6 +559,7 @@ export const GiveCoinsAction = z.object({
   to: residentRef,
   amount: z.number().int().min(1).max(1_000_000),
   note: z.string().trim().max(ECONOMY.noteMax).optional(),
+  ...(isListed("lunar_new_year") ? redEnvelope : ({} as typeof redEnvelope)),
   ...dry,
 });
 

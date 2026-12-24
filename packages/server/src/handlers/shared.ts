@@ -18,25 +18,20 @@ import type {
   WorldEvent as WorldEventView,
 } from "@terrakin/protocol";
 import { sha256Hex } from "workers-start/bytes";
+import { ipNetwork } from "workers-start/rate-limit";
 import type { SocialResult } from "../social-service";
 import { staffOwner } from "../staff-keys";
 
 /**
- * The key for per-IP limits. IPv6 clients usually control a whole /64, so they share one key;
- * otherwise one person could rotate addresses forever.
+ * The key for per-IP limits: an IPv4 address whole, and an IPv6 one cut to its first `groups`
+ * 16-bit groups. IPv6 clients usually control a whole /64, so they share one key; otherwise one
+ * person could rotate addresses forever.
  */
-export function ipKey(ip: string, groups = 4): string {
-  if (!ip.includes(":") || ip.startsWith("::ffff:")) return ip.replace(/^::ffff:/, "");
-  const [head = "", tail = ""] = ip.split("::");
-  const left = head ? head.split(":") : [];
-  const right = tail ? tail.split(":") : [];
-  const parts = ip.includes("::")
-    ? [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill("0"), ...right]
-    : left;
-  return `${parts
-    .slice(0, groups)
-    .map((g) => g.toLowerCase().replace(/^0+(?=.)/, ""))
-    .join(":")}::/${groups * 16}`;
+export function ipKey(ip: string, groups: 3 | 4 = 4): string {
+  const network = ipNetwork(ip);
+  const [prefix = ""] = network.split("::/64");
+  if (prefix === network) return network;
+  return `${prefix.split(":").slice(0, groups).join(":")}::/${groups * 16}`;
 }
 
 /** Uploads the one world object will buffer at once. Each can be up to 25 MB. */

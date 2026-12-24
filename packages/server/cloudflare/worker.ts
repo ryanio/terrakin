@@ -44,11 +44,11 @@ import {
   ADMIN_ASSET_PREFIX,
   ADMIN_PAGE_HEADERS,
   adminRedirect,
-  askWorld,
+  fromWorld,
   isAdminHost,
+  jsonError,
   negotiate,
   pageHeaders,
-  repeatable,
   STAFF_EMAIL_HEADER,
   STAFF_SERVICE_HEADER,
   toWorld,
@@ -61,7 +61,7 @@ import { materializePlot, type PlotPhotoSpec } from "../src/plot-photo";
 import type { SceneRenderer } from "../src/scene-photo-desk";
 import { parseMaintainers, parseTownsfolk, SocialService } from "../src/social-service";
 import { SqlStore } from "../src/sql-store";
-import { count, report, sentryOptions, span } from "../src/telemetry";
+import { cronFailed, report, sentryOptions, span } from "../src/telemetry";
 import { townCalendar } from "../src/town-events";
 import { lessonsMode, TownsfolkLessons } from "../src/townsfolk-lessons";
 import { TIPS_CRON, TownsfolkTips, tipsMode } from "../src/townsfolk-tips";
@@ -103,6 +103,8 @@ interface Env {
   TERRAKIN_MAINTAINERS?: string;
   /** Where error reports, traces, and logs go (decision 0037). Unset means none are sent. */
   SENTRY_DSN?: string;
+  /** The commit this was deployed from (scripts/deploy.ts), which tags every Sentry event. */
+  TERRAKIN_COMMIT?: string;
   /**
    * Which deploy is running, so a report names its release, and `GET /v1/health` says which build
    * answered: the World object's as `build`, the Worker's in `WORKER_BUILD_HEADER`. Each reads its
@@ -199,7 +201,8 @@ async function admin(request: Request, env: Env, url: URL): Promise<Response> {
 }
 
 /** The same Sentry setup for the Worker and the World object. */
-const sentry = (env: Env) => sentryOptions(env.SENTRY_DSN, env.CF_VERSION_METADATA?.id);
+const sentry = (env: Env) =>
+  sentryOptions(env.SENTRY_DSN, env.CF_VERSION_METADATA?.id, env.TERRAKIN_COMMIT);
 
 const OPENAPI = JSON.stringify(buildOpenApi());
 const CANONICAL_HOST = "terrakin.org";
@@ -207,36 +210,6 @@ const CANONICAL_HOST = "terrakin.org";
 const SITE_ORIGIN = `https://${CANONICAL_HOST}`;
 /** The Worker's own build on `GET /v1/health`, beside the World object's `build` in the body. */
 const WORKER_BUILD_HEADER = "terrakin-worker-build";
-
-const jsonError = (status: number, code: string, message: string) =>
-  new Response(JSON.stringify({ error: { code, message } }), {
-    status,
-    headers: {
-      "content-type": "application/json",
-      "cache-control": "no-store",
-      "api-version": "1",
-    },
-  });
-
-/** What an agent or a browser is told when the world couldn't be reached at all. */
-const WORLD_RESTARTING = "The world is restarting. Make the same call again in a moment.";
-
-/**
- * Ask the World object and answer. A Durable Object restarts on a deploy, a move, or an eviction,
- * and a request in flight when it does comes back as a broken connection: a read goes again once,
- * and a call that still can't be reached is answered `unavailable` in the API's own shape instead
- * of as a 500 page (decision 0292).
- */
-async function fromWorld(request: Request, send: () => Promise<Response>): Promise<Response> {
-  const answer = await askWorld(send, {
-    repeat: repeatable(request),
-    onLost: (err, outcome) => {
-      count("world.lost", { outcome, method: request.method });
-      if (outcome === "refused") report(err, "world.fetch", { outcome });
-    },
-  });
-  return answer ?? jsonError(503, "unavailable", WORLD_RESTARTING);
-}
 
 /** A copy of `response` with `headers` set on top of its own. */
 function withHeaders(response: Response, headers: Record<string, string>): Response {
@@ -312,6 +285,7 @@ async function card(
       (await env.WORLD.get(env.WORLD.idFromName("world")).picture(route)) ?? undefined,
     allowPicture: (ip) => allowPicture(ipKey(ip)),
     allowDraw: () => allowDraw("all"),
+    report: (err, kind) => report(err, "og.render", { kind }),
   };
   const out = await span("card", "card.serve", () =>
     serveCard(
@@ -449,10 +423,7 @@ const handler = {
       ctx.waitUntil(
         world()
           .tips()
-          .catch((err: unknown) => {
-            console.error(err);
-            report(err, "tips.run");
-          }),
+          .catch((err: unknown) => cronFailed(err, "tips.run")),
       );
       return;
     }
@@ -461,10 +432,7 @@ const handler = {
     ctx.waitUntil(
       world()
         .chatter()
-        .catch((err: unknown) => {
-          console.error(err);
-          report(err, "chatter.run");
-        }),
+        .catch((err: unknown) => cronFailed(err, "chatter.run")),
     );
   },
 } satisfies ExportedHandler<Env>;

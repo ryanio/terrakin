@@ -323,6 +323,7 @@ export function createApp(options: AppOptions): Server {
     picture: async (route) => api.pictureSpec(route),
     allowPicture: (ip) => allowPicture(ipKey(ip)),
     allowDraw: () => allowDraw("all"),
+    report: (err, kind) => report(err, "og.render", { kind }),
   };
 
   /** A page's HTML with its title, meta tags, JSON-LD and noscript copy filled in. */

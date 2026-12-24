@@ -53,6 +53,12 @@ export function applyEdits(html: string, edits: DocumentEdits): string {
       ? out.replace(ld, (m) => m.replace(/<script[\s\S]*$/, () => script))
       : out.replace(/<\/head>/i, (end) => `  ${script}\n  ${end}`);
   }
+  if (edits.demoteLandingTitle) {
+    out = out.replace(
+      /<h1 class="title">([\s\S]*?)<\/h1>/i,
+      (_, words: string) => `<p class="title" role="heading" aria-level="1">${words}</p>`,
+    );
+  }
   const parts = noscriptParts(edits.noscript);
   if (parts.length) {
     const body = parts.map((p) => ("markup" in p ? p.markup : escapeText(p.text))).join("");

@@ -1,13 +1,16 @@
-import { describe, expect, it } from "vitest";
+import { createTransport, getCurrentScope } from "@sentry/core";
+import { ServerRuntimeClient } from "@sentry/core/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ADMIN_PAGE_HEADERS,
   askWorld,
+  fromWorld,
   IMMUTABLE,
   pageHeaders,
   repeatable,
   withSiteSecurity,
-  worldRestarted,
 } from "./pages";
+import { cronFailed, worldRestarted } from "./telemetry";
 
 describe("pageHeaders", () => {
   it("lets browsers keep only the build's hashed files for good", () => {
@@ -39,7 +42,7 @@ describe("askWorld", () => {
         if (tries === 1) return Promise.reject(lost());
         return Promise.resolve(new Response("{}", { status: 200 }));
       },
-      { repeat: repeatable(read()), onLost: (_err, outcome) => outcomes.push(outcome) },
+      { repeat: repeatable(read()), onLost: (outcome) => outcomes.push(outcome) },
     );
     expect(tries).toBe(2);
     expect(answer?.status).toBe(200);
@@ -68,7 +71,7 @@ describe("askWorld", () => {
           tries === 1 ? broke() : new Response('{"residents":[]}', { status: 200 }),
         );
       },
-      { repeat: repeatable(read()), onLost: (_err, outcome) => outcomes.push(outcome) },
+      { repeat: repeatable(read()), onLost: (outcome) => outcomes.push(outcome) },
     );
     expect(tries).toBe(2);
     expect(outcomes).toEqual(["retried"]);
@@ -104,7 +107,7 @@ describe("askWorld", () => {
       tries += 1;
       return Promise.reject(lost());
     };
-    const onLost = (_err: unknown, outcome: string) => outcomes.push(outcome);
+    const onLost = (outcome: string) => outcomes.push(outcome);
     expect(await askWorld(send, { repeat: repeatable(write), onLost })).toBe(undefined);
     expect(tries).toBe(1);
     expect(await askWorld(send, { repeat: repeatable(read()), onLost })).toBe(undefined);
@@ -129,6 +132,58 @@ describe("askWorld", () => {
     await expect(
       askWorld(() => Promise.reject(boom), { repeat: true, onLost: () => {} }),
     ).rejects.toThrow(boom);
+  });
+});
+
+describe("a World restart in Sentry", () => {
+  const lost = () => Object.assign(new Error("Network connection lost."), { retryable: true });
+  /** What a real client would send: each metric's name and attributes, and each error's message. */
+  let counted: { name: string; outcome: unknown; method: unknown }[] = [];
+  let reported: (string | undefined)[] = [];
+  let client: ServerRuntimeClient;
+  beforeEach(() => {
+    counted = [];
+    reported = [];
+    client = new ServerRuntimeClient({
+      dsn: "https://key@example.ingest.sentry.io/1",
+      integrations: [],
+      stackParser: () => [],
+      transport: () =>
+        createTransport({ recordDroppedEvent: () => {} }, () =>
+          Promise.resolve({ statusCode: 200 }),
+        ),
+      beforeSend: (event) => {
+        reported.push(event.exception?.values?.[0]?.value);
+        return null;
+      },
+      beforeSendMetric: (metric) => {
+        const { outcome, method } = metric.attributes ?? {};
+        counted.push({ name: metric.name, outcome, method });
+        return null;
+      },
+    });
+    getCurrentScope().setClient(client);
+  });
+  afterEach(() => getCurrentScope().setClient(undefined));
+
+  it("answers a write it can't repeat 503 and counts it, with no report", async () => {
+    const write = new Request("https://terrakin.org/v1/actions", { method: "POST", body: "{}" });
+    const answer = await fromWorld(write, () => Promise.reject(lost()));
+    expect(answer.status).toBe(503);
+    expect(await answer.json()).toMatchObject({ error: { code: "unavailable" } });
+    await client.flush();
+    expect(counted).toEqual([{ name: "world.lost", outcome: "refused", method: "POST" }]);
+    expect(reported).toEqual([]);
+  });
+
+  it("counts a cron a restart ended, and still reports any other failure", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    cronFailed(lost(), "chatter.run");
+    cronFailed(new Error("no such column"), "tips.run");
+    log.mockRestore();
+    await client.flush();
+    expect(counted).toEqual([{ name: "world.lost", outcome: "refused", method: "chatter.run" }]);
+    expect(reported).toEqual(["no such column"]);
   });
 });
 

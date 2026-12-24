@@ -14,6 +14,7 @@ export interface Rewriter {
   on(selector: string, handlers: { element(el: RewriterElement): void }): Rewriter;
 }
 export interface RewriterElement {
+  tagName: string;
   setAttribute(name: string, value: string): unknown;
   setInnerContent: Content;
   append: Content;
@@ -53,6 +54,15 @@ export function rewriteDocument(rewriter: Rewriter, edits: DocumentEdits): Rewri
             }
           }),
       });
+  }
+  if (edits.demoteLandingTitle) {
+    r = r.on("h1.title", {
+      element: (el) => {
+        el.tagName = "p";
+        el.setAttribute("role", "heading");
+        el.setAttribute("aria-level", "1");
+      },
+    });
   }
   const parts = noscriptParts(edits.noscript);
   if (parts.length) {

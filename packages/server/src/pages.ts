@@ -9,6 +9,7 @@ import {
   prefersMarkdown,
 } from "@terrakin/protocol";
 import { withSecurityHeaders } from "workers-start/security";
+import { countLost, worldRestarted } from "./telemetry";
 
 /**
  * Serving pages to agents, for both adapters: content negotiation onto the Markdown twins, and the
@@ -175,21 +176,6 @@ export function toWorld(
 }
 
 /**
- * A connection to the World object that broke rather than answering. A Durable Object restarts on a
- * deploy, a move, or an eviction, and a request in flight when it does fails like this; Cloudflare
- * marks such a failure `retryable` and says to send it again.
- */
-const RESTARTED = /network connection lost|no longer active|connection closed/i;
-
-/** Whether an error from the World object's stub is one of those broken connections. */
-export function worldRestarted(err: unknown): boolean {
-  if (typeof err !== "object" || err === null) return false;
-  if ((err as { retryable?: unknown }).retryable === true) return true;
-  const message = (err as { message?: unknown }).message;
-  return typeof message === "string" && RESTARTED.test(message);
-}
-
-/**
  * Whether a request can simply go again: a read with no body, and not a socket upgrade, which the
  * client reopens itself.
  */
@@ -219,7 +205,7 @@ async function inHand(response: Response): Promise<Response> {
  */
 export async function askWorld(
   send: () => Promise<Response>,
-  o: { repeat: boolean; onLost: (err: unknown, outcome: "retried" | "refused") => void },
+  o: { repeat: boolean; onLost: (outcome: "retried" | "refused") => void },
 ): Promise<Response | undefined> {
   try {
     return await inHand(await send());
@@ -228,13 +214,44 @@ export async function askWorld(
     if (o.repeat) {
       try {
         const again = await inHand(await send());
-        o.onLost(err, "retried");
+        o.onLost("retried");
         return again;
       } catch (second) {
         if (!worldRestarted(second)) throw second;
       }
     }
-    o.onLost(err, "refused");
+    o.onLost("refused");
     return undefined;
   }
+}
+
+/** An error in the API's own shape, for an answer the World object didn't write. */
+export const jsonError = (status: number, code: string, message: string) =>
+  new Response(JSON.stringify({ error: { code, message } }), {
+    status,
+    headers: {
+      "content-type": "application/json",
+      "cache-control": "no-store",
+      "api-version": "1",
+    },
+  });
+
+/** What an agent or a browser is told when the world couldn't be reached at all. */
+const WORLD_RESTARTING = "The world is restarting. Make the same call again in a moment.";
+
+/**
+ * Ask the World object and answer. A Durable Object restarts on a deploy, a move, or an eviction,
+ * and a request in flight when it does comes back as a broken connection: a read goes again once,
+ * and a call that still can't be reached is answered `unavailable` in the API's own shape instead
+ * of as a 500 page (decision 0292). Either way it's counted, never reported (decision 0445).
+ */
+export async function fromWorld(
+  request: Request,
+  send: () => Promise<Response>,
+): Promise<Response> {
+  const answer = await askWorld(send, {
+    repeat: repeatable(request),
+    onLost: (outcome) => countLost(outcome, request.method),
+  });
+  return answer ?? jsonError(503, "unavailable", WORLD_RESTARTING);
 }

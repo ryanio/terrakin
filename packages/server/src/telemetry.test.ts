@@ -83,7 +83,12 @@ describe("sentryOptions", () => {
   });
 
   it("samples background work less than requests, and follows a parent that said no", () => {
-    const sample = sentryOptions(undefined, undefined, new ForcedTraceBudget()).tracesSampler;
+    const sample = sentryOptions(
+      undefined,
+      undefined,
+      undefined,
+      new ForcedTraceBudget(),
+    ).tracesSampler;
     if (!sample) throw new Error("no sampler");
     const base = { attributes: {}, inheritOrSampleWith: (n: number) => n };
     expect(sample({ ...base, name: "world.sweep" })).toBe(BACKGROUND_SAMPLE_RATE);
@@ -95,6 +100,7 @@ describe("sentryOptions", () => {
   it("caps the traces a caller's sentry-trace header can force", () => {
     let now = 0;
     const sample = sentryOptions(
+      undefined,
       undefined,
       undefined,
       new ForcedTraceBudget(() => now),
@@ -150,6 +156,29 @@ describe("sentryOptions", () => {
     expect(out?.event_id).toBe(TRACE_ID);
     expect(out?.contexts?.trace?.trace_id).toBe(TRACE_ID);
     expect(out?.breadcrumbs?.[0]?.data).toEqual({ status: 500 });
+  });
+
+  it("drops the wrapper's own copy of a World restart, and nothing else", async () => {
+    const sent = (value: string, handled: boolean, where?: string) =>
+      options.beforeSend?.(
+        {
+          exception: { values: [{ type: "Error", value, mechanism: { type: "auto", handled } }] },
+          ...(where ? { tags: { where } } : {}),
+        } as unknown as ErrorEvent,
+        {},
+      );
+    expect(await sent("Network connection lost.", false)).toBeNull();
+    // One we caught and reported ourselves, like a photo's own lost connection, still goes.
+    expect(await sent("Network connection lost.", true, "photos.scene")).not.toBeNull();
+    expect(await sent("Cannot read properties of undefined", false)).not.toBeNull();
+  });
+
+  it("tags every event with the commit, whole through the scrubber", async () => {
+    const tags = sentryOptions(undefined, "v1", "0123456789ab").initialScope as {
+      tags: Record<string, string>;
+    };
+    const out = await options.beforeSend?.({ type: undefined, ...tags }, {});
+    expect(out?.tags).toEqual({ commit: "0123456789ab" });
   });
 
   it("scrubs span names and attributes", () => {

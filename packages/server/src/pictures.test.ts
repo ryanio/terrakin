@@ -360,6 +360,7 @@ describe("picture route", () => {
       },
       allowPicture: () => true,
       allowDraw: () => true,
+      report: () => {},
       ...over,
     };
     return {
@@ -491,13 +492,16 @@ describe("picture route", () => {
     const { picture: _none, ...rest } = deps().d;
     const off = await serveCard(req("/og/plot/0-0.png"), rest);
     expect(off).toMatchObject({ status: 302, headers: { location: "/og.png" } });
+    const kinds: string[] = [];
     const failing = deps({
       render: async () => {
         throw new Error("boom");
       },
+      report: (_err, kind) => kinds.push(kind),
     });
     const failed = await serveCard(req("/og/look/r_known.png"), failing.d);
     expect(failed).toMatchObject({ status: 302, headers: { "cache-control": "no-store" } });
+    expect(kinds).toEqual(["look"]);
   });
 
   it("refuses a client over its picture limit before the world is asked", async () => {

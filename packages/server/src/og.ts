@@ -299,6 +299,11 @@ export interface CardDeps {
    * Cloudflare, per process on Node.
    */
   allowDraw(): boolean;
+  /**
+   * Tell Sentry about a card or a picture that couldn't be drawn, by its kind alone (decision
+   * 0037). Whoever asked gets the static card, so nothing else shows it.
+   */
+  report(err: unknown, kind: CardRoute["kind"]): void;
 }
 
 export interface CardRequest {
@@ -354,6 +359,7 @@ export async function serveCard(req: CardRequest, deps: CardDeps): Promise<CardR
     return { status: 200, headers, body: bytes };
   } catch (err) {
     console.error("card render failed", req.route.kind, err);
+    deps.report(err, req.route.kind);
     return redirect("no-store");
   }
 }
@@ -489,6 +495,7 @@ async function servePicture(
     return png(key, bytes, "drawn");
   } catch (err) {
     console.error("picture render failed", route.kind, err);
+    deps.report(err, route.kind);
     return redirect("no-store");
   }
 }

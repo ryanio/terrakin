@@ -323,6 +323,14 @@ export function filterBreadcrumb(crumb: Breadcrumb, hint?: BreadcrumbHint): Brea
   return crumb;
 }
 
+/** Where the build writes the commit it came from (`builtFromMeta` in vite.config.ts). */
+const COMMIT_META = 'meta[name="terrakin-commit"]';
+
+/** The Sentry release of a page built from `commit`: 12 hex digits, or nothing outside a checkout. */
+export function builtFrom(commit: string | undefined): { release?: string } {
+  return commit && /^[0-9a-f]{12}$/.test(commit) ? { release: commit } : {};
+}
+
 /** Start error reporting in production builds. Loaded as its own chunk so it never delays the first paint. */
 export async function initErrorReporting() {
   if (!isProductionSite(window.location.hostname)) return;
@@ -336,6 +344,7 @@ export async function initErrorReporting() {
       {
         dsn: SENTRY_DSN,
         environment: import.meta.env.MODE,
+        ...builtFrom(document.querySelector<HTMLMetaElement>(COMMIT_META)?.content),
         tracesSampleRate: TRACES_SAMPLE_RATE,
         // Stricter than the package's default: no headers, query strings, or local variables at all.
         dataCollection: { httpHeaders: false, urlQueryParams: false, stackFrameVariables: false },

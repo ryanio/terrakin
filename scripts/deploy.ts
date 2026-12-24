@@ -230,7 +230,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     `wrangler-deploy-${process.pid}.jsonl`,
   );
   rmSync(outputFile, { force: true });
-  execFileSync("wrangler", ["deploy", ...args], {
+  // Short enough that the scrubbers, which cut anything token-long, leave it alone.
+  const commit = ["--var", `TERRAKIN_COMMIT:${git("rev-parse", "HEAD").slice(0, 12)}`];
+  execFileSync("wrangler", ["deploy", ...commit, ...args], {
     stdio: "inherit",
     env: { ...process.env, WRANGLER_OUTPUT_FILE_PATH: outputFile },
   });

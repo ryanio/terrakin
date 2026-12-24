@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { populationLine } from "./landing";
 import {
+  builtFrom,
   filterBreadcrumb,
   fromBrowserExtension,
   isProductionSite,
@@ -12,6 +13,16 @@ import {
 } from "./telemetry";
 
 describe("error reports carry nothing private", () => {
+  it("names a build's release by its commit, whole through the scrubber", () => {
+    const { release } = builtFrom("0123456789ab");
+    expect(scrubEvent({ release }, "0123456789abcdef0123456789abcdef").release).toBe(
+      "0123456789ab",
+    );
+    // Built outside a checkout, or by something that wrote another value there.
+    expect(builtFrom(undefined)).toEqual({});
+    expect(builtFrom("HEAD")).toEqual({});
+  });
+
   it("removes the saved token wherever it appears, and token-like keys", () => {
     const token = "tk_abc123secretvalue";
     const event = {

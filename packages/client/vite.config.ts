@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -14,6 +15,7 @@ import {
 import { apiPage, type DocsPage, docsPage, pageMarkdown } from "@terrakin/protocol/reference";
 import { iconSvg, isIconName } from "@terrakin/ui/icons";
 import { build, defineConfig, type Plugin } from "vite";
+import { inlineJson } from "workers-start/scripts";
 import { passesToAnotherWorld, worldIsHere } from "./src/dev-proxy";
 import { JSON_SCHEMA_MODULES, processorsStub, TO_JSON_SCHEMA_STUB } from "./src/no-json-schema";
 import { footerHtml, markdownTwin, skillPageMarkdown, staticPage } from "./src/site-page";
@@ -105,6 +107,31 @@ function withCsp(html: string, policy: string): string {
   const meta = `<meta http-equiv="Content-Security-Policy" content="${policy}" />`;
   if (!/<meta charset[^>]*>/i.test(html)) throw new Error("The page needs a charset meta");
   return html.replace(/<meta charset[^>]*>/i, (m) => `${m}\n    ${meta}`);
+}
+
+/**
+ * The commit a build came from, as a meta tag in index.html, which Sentry's events name as their
+ * release. It's in the page rather than a script so the scripts keep their hashed names, and
+ * browsers their copies, when a commit changes nothing in them. Outside a checkout there is none.
+ */
+function builtFromMeta(): Plugin {
+  return {
+    name: "terrakin-commit",
+    apply: "build",
+    transformIndexHtml(html, ctx) {
+      if (ctx.path !== "/index.html") return html;
+      try {
+        const head = execFileSync("git", ["rev-parse", "HEAD"], {
+          encoding: "utf8",
+          stdio: ["ignore", "pipe", "ignore"],
+        });
+        const meta = `<meta name="terrakin-commit" content="${head.slice(0, 12)}" />`;
+        return html.replace("</head>", `    ${meta}\n  </head>`);
+      } catch {
+        return html;
+      }
+    },
+  };
 }
 
 /**
@@ -271,7 +298,7 @@ function sitePages(): Plugin {
     transformIndexHtml(raw, ctx) {
       const html = raw.replaceAll("<!-- site:footer -->", footerHtml());
       if (ctx.path !== "/index.html") return html;
-      const json = JSON.stringify(homeJsonLd()).replace(/</g, "\\u003c");
+      const json = inlineJson(homeJsonLd());
       const script = `<script type="application/ld+json">${json}</script>`;
       return html.replace("</head>", `    ${script}\n  </head>`);
     },
@@ -488,6 +515,7 @@ export default defineConfig({
     noSchemaDescriptions(),
     noJsonSchema(),
     icons(),
+    builtFromMeta(),
     sitePages(),
     photoPage(),
     contentSecurityPolicy(),

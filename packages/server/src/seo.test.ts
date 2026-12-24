@@ -251,6 +251,23 @@ describe("page meta", () => {
     expect(one.match(/application\/ld\+json/g)).toHaveLength(1);
   });
 
+  it("gives every page but the landing's own one h1, which names the page", async () => {
+    const p = post();
+    const r = profile();
+    const pages: [Loaded, string][] = [
+      [{ page: { name: "post", id: p.id }, post: p, replies: [] }, "Juniper on Terrakin"],
+      [{ page: { name: "profile", id: r.id }, profile: r, posts: [] }, r.name],
+      [{ page: { name: "shop" } }, "The town shop"],
+      [{ page: { name: "not-found" } }, "Not found"],
+      [{ page: { name: "world" } }, "Move in to <em>Terrakin.</em>"],
+    ];
+    for (const [loaded, heading] of pages) {
+      const html = applyEdits(INDEX_HTML, await editsFor(loaded));
+      const titles = [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => m[1]);
+      expect(titles, loaded.page.name).toEqual([heading]);
+    }
+  });
+
   it("keeps letters, invites, claims, notifications, and the away page out of search, with no canonical URL", async () => {
     for (const path of [
       "/letters",
@@ -374,6 +391,7 @@ describe("page meta", () => {
     const raw: string[] = [];
     const escaped: string[] = [];
     const el: RewriterElement = {
+      tagName: "h1",
       setAttribute: (_n, v) => escaped.push(v),
       setInnerContent: (c, o) => (o?.html ? raw : escaped).push(c),
       append: (c, o) => (o?.html ? raw : escaped).push(c),
@@ -413,6 +431,7 @@ describe("card route", () => {
       allowRender: () => true,
       allowPicture: () => true,
       allowDraw: () => true,
+      report: () => {},
       ...over,
     };
     return { d, renders: () => renders };
@@ -466,14 +485,18 @@ describe("card route", () => {
     const capped = await serveCard(req("/og/profile/r_known.png"), limited.d);
     expect(capped).toMatchObject({ status: 302, headers: { "cache-control": "no-store" } });
     expect(limited.renders()).toBe(0);
+    const reports: unknown[] = [];
+    const boom = new Error("boom");
     const broken = await serveCard(
       req("/og/site.png"),
       deps({
         render: async () => {
-          throw new Error("boom");
+          throw boom;
         },
+        report: (err, kind) => reports.push([err, kind]),
       }).d,
     );
+    expect(reports).toEqual([[boom, "site"]]);
     expect(broken).toMatchObject({ status: 302, headers: { "cache-control": "no-store" } });
   });
 

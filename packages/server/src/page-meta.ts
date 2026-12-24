@@ -304,6 +304,12 @@ export interface DocumentEdits {
   jsonLd: { set: string } | "remove" | "keep";
   /** Content for the `<noscript>` in the body, for crawlers without JavaScript. */
   noscript: Block[];
+  /**
+   * Whether the world landing's `h1.title`, which every app page's HTML carries, is turned into a
+   * plain paragraph that still reads as a heading once the landing opens. The home page and the
+   * world keep it; any other page has a heading of its own in `noscript`.
+   */
+  demoteLandingTitle: boolean;
 }
 
 /** The tags `pageEdits` sets. All exist in packages/client/index.html (a test checks). */
@@ -392,6 +398,7 @@ export function pageEdits(loaded: Loaded, image: PageImage): DocumentEdits | und
       remove: [],
       jsonLd: "keep",
       noscript: [],
+      demoteLandingTitle: false,
     };
   }
   return toEdits(meta(loaded, image));
@@ -607,6 +614,7 @@ function postMeta(p: PostView, replies: PostView[], image: PageImage): Meta {
   const photoId = mediaId(photo?.url);
   const said = text ? `: "${excerpt(text, 60)}"` : "";
   const noscript: Block[] = [
+    { tag: "h1", text: `${p.author.name} on ${SITE_NAME}` },
     { tag: "a", text: p.author.name, href: author },
     { tag: "p", text: p.text },
     { tag: "time", text: p.createdAt.slice(0, 10), datetime: p.createdAt },
@@ -688,7 +696,15 @@ function postList(posts: PostView[], byAuthor: boolean): Block[] {
   ];
 }
 
+/** The noscript copy of a page with none of its own: what it is, in its title and description. */
+const plainCopy = (m: Meta): Block[] => [
+  { tag: "h1", text: m.title.replace(` · ${SITE_NAME}`, "") },
+  { tag: "p", text: m.description },
+  { tag: "a", text: "Terrakin home", href: "/" },
+];
+
 function toEdits(m: Meta): DocumentEdits {
+  const landing = m.path === "/" || m.path === "/world";
   const s = META_SELECTORS;
   const set = (selector: string, value: string, name = "content") => ({ selector, name, value });
   const url = m.path === undefined ? undefined : SITE_ORIGIN + m.path;
@@ -720,6 +736,7 @@ function toEdits(m: Meta): DocumentEdits {
         : m.jsonLd === undefined
           ? "remove"
           : { set: scriptJson(m.jsonLd) },
-    noscript: m.noscript ?? [],
+    noscript: m.noscript ?? (landing ? [] : plainCopy(m)),
+    demoteLandingTitle: !landing,
   };
 }

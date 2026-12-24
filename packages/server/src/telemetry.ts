@@ -179,6 +179,48 @@ function scrub<T extends object>(value: T): T {
   return scrubValue(value, "", 0) as T;
 }
 
+/**
+ * A connection to the World object that broke rather than answering. A Durable Object restarts on a
+ * deploy, a move, or an eviction, and a request in flight when it does fails like this; Cloudflare
+ * marks such a failure `retryable` and says to send it again.
+ */
+const RESTARTED = /network connection lost|no longer active|connection closed/i;
+
+/** Whether an error from the World object's stub is one of those broken connections. */
+export function worldRestarted(err: unknown): boolean {
+  if (typeof err !== "object" || err === null) return false;
+  if ((err as { retryable?: unknown }).retryable === true) return true;
+  const message = (err as { message?: unknown }).message;
+  return typeof message === "string" && RESTARTED.test(message);
+}
+
+/**
+ * A World call that ended in a restart, counted rather than reported: the count is the signal, and
+ * a rise in `refused` is what to watch (decision 0445). `during` is a method or a cron's name.
+ */
+export function countLost(outcome: "retried" | "refused", during: string) {
+  count("world.lost", { outcome, method: during });
+}
+
+/** A cron's World call that failed: a restart is counted, and any other error is reported. */
+export function cronFailed(err: unknown, where: "tips.run" | "chatter.run") {
+  if (worldRestarted(err)) return countLost("refused", where);
+  console.error(err);
+  report(err, where);
+}
+
+/**
+ * Whether an event is the Cloudflare SDK's own copy of a World restart, which it captures unhandled
+ * as it passes through the wrapper. One we reported ourselves carries a `where` tag and is kept.
+ */
+function restartCopy(event: ErrorEvent): boolean {
+  const errors = event.exception?.values ?? [];
+  return (
+    event.tags?.where === undefined &&
+    errors.some((e) => e.mechanism?.handled === false && RESTARTED.test(e.value ?? ""))
+  );
+}
+
 function scrubEvent(event: ErrorEvent): ErrorEvent {
   const out = scrub(event);
   delete out.user;
@@ -268,6 +310,8 @@ const forcedTraces = new ForcedTraceBudget();
 export function sentryOptions(
   dsn: string | undefined,
   release: string | undefined,
+  /** The commit it was built from, which is the browser's release, so the two projects join. */
+  commit?: string,
   budget: ForcedTraceBudget = forcedTraces,
 ): Omit<Partial<Options>, "tunnel"> {
   return {
@@ -275,8 +319,9 @@ export function sentryOptions(
       { SENTRY_DSN: dsn },
       {
         ...(release ? { release } : {}),
+        ...(commit ? { tags: { commit } } : {}),
         environment: "production",
-        beforeSend: (event) => scrubEvent(event),
+        beforeSend: (event) => (restartCopy(event) ? null : scrubEvent(event)),
         // Stricter than the package's default: no headers, query strings, or local variables at all.
         dataCollection: { httpHeaders: false, urlQueryParams: false, stackFrameVariables: false },
       },

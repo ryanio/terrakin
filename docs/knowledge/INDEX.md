@@ -371,6 +371,7 @@ What we chose and why. Newest last.
 - [Residents in 3D are beans with an outline](decisions/0442-residents-in-3d-are-beans-with-an-outline.md) · 2026-11-24 · accepted · `client` `art` `3d`
 - [A dressed figure in 3D draws what a bare one does, its still wear merged into the body and head](decisions/0443-a-dressed-figure-in-3d-draws-what-a-bare-one-does-its-still-.md) · 2026-11-25 · accepted · `client` `performance` `3d`
 - [Page edition 4 reads a page's recipe from the tile it was rolled on](decisions/0444-page-edition-4-reads-a-page-s-recipe-from-the-tile-it-was-ro.md) · 2026-11-28 · accepted · `sim` `recipes` `gathering`
+- [A World restart is counted, not reported to Sentry](decisions/0445-a-world-restart-is-counted-not-reported-to-sentry.md) · 2026-12-23 · accepted · `server` `cloudflare` `telemetry` `reliability`
 
 ### Superseded
 

@@ -2,8 +2,9 @@
  * Knowledge base tool. Run with `pnpm kb <command>`.
  *
  *   pnpm kb                         rebuild docs/knowledge/INDEX.md
- *   pnpm kb --check                 fail if INDEX.md is stale, an entry is malformed, or two
- *                                   decisions or RFCs share a number (CI runs this)
+ *   pnpm kb --check                 fail if INDEX.md is stale, an entry is malformed, two
+ *                                   decisions or RFCs share a number, or docs/rfcs/README.md
+ *                                   lists an RFC's status wrong (CI runs this)
  *   pnpm kb new decision "Title"    create a decision record, numbered past origin/main's newest
  *   pnpm kb new learning "Title"    create a dated learning note
  *   pnpm kb new handoff "Title"     create a dated session handoff
@@ -132,7 +133,34 @@ function load(): { entries: Entry[]; problems: string[] } {
       });
     }
   }
-  return { entries, problems: [...problems, ...numberClashes()] };
+  return { entries, problems: [...problems, ...numberClashes(), ...rfcStatuses()] };
+}
+
+/**
+ * RFCs whose row in docs/rfcs/README.md is missing, or starts with another status word (draft,
+ * accepted) than the RFC's own Status line. The rest of a row is written by hand.
+ */
+export function rfcRowProblems(readme: string, rfcs: { name: string; text: string }[]): string[] {
+  const word = (status: string | undefined) => /^[a-z]+/i.exec(status ?? "")?.[0].toLowerCase();
+  return rfcs.flatMap(({ name, text }) => {
+    const row = readme.split("\n").find((line) => line.includes(`](${name})`));
+    if (!row) return [`docs/rfcs/README.md: no row for ${name}`];
+    const listed = word(row.split("|").at(-2)?.trim());
+    const own = word(/^- Status: (.+)$/m.exec(text)?.[1]);
+    return listed === own
+      ? []
+      : [`docs/rfcs/README.md: ${name} is listed as ${listed}, and its Status line says ${own}`];
+  });
+}
+
+function rfcStatuses(): string[] {
+  const dir = join(ROOT, "docs", "rfcs");
+  const read = (name: string) => readFileSync(join(dir, name), "utf8");
+  const names = readdirSync(dir).filter((name) => /^\d{4}-.*\.md$/.test(name));
+  return rfcRowProblems(
+    read("README.md"),
+    names.map((name) => ({ name, text: read(name) })),
+  );
 }
 
 function numberClashes(): string[] {

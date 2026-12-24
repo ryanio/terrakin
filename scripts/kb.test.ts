@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Entry, renderIndex, replacedByOf } from "./kb";
+import { type Entry, renderIndex, replacedByOf, rfcRowProblems } from "./kb";
 
 const decision = (n: string, status: string, replacedBy?: string): Entry => ({
   kind: "decision",
@@ -54,5 +54,21 @@ describe("the knowledge index", () => {
     expect(shown.map((l) => l.slice(3, 13))).toEqual(["Handoff 05", "Handoff 04", "Handoff 03"]);
     expect(index).toContain("The other 2 are in [handoffs/](handoffs/).");
     expect(renderIndex([handoff("01")])).not.toContain("The other");
+  });
+});
+
+describe("the RFC table", () => {
+  it("fails on a row whose status went stale, and on an RFC with no row", () => {
+    const readme =
+      "| [0054](0054-a.md) | A | draft |\n| [0055](0055-b.md) | B | accepted (built) |";
+    const rfcs = [
+      { name: "0054-a.md", text: "- Status: accepted (Ryan)\n" },
+      { name: "0055-b.md", text: "- Status: accepted; built\n" },
+      { name: "0056-c.md", text: "- Status: draft\n" },
+    ];
+    expect(rfcRowProblems(readme, rfcs)).toEqual([
+      expect.stringContaining("0054-a.md is listed as draft"),
+      expect.stringContaining("no row for 0056-c.md"),
+    ]);
   });
 });

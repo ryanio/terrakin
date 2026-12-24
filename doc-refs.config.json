@@ -1,6 +1,6 @@
 {
   "exclude": ["docs/knowledge/**", "docs/rfcs/**"],
-  "ignore": ["src/handlers/", "src/route-table/"],
+  "ignore": ["src/handlers/", "src/route-table/", "packages/client/dist"],
   "text": [
     {
       "docs": ["**/*.md"],

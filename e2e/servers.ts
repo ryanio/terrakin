@@ -8,9 +8,16 @@
 
 import { type ChildProcess, spawn } from "node:child_process";
 import { sleep } from "workers-start/http";
+import { FAKE_CHAIN_PORT, FAKE_X_PORT, portsTaken } from "./ports.ts";
 
 const ports = process.argv.slice(2).map(Number);
 const children: ChildProcess[] = [];
+
+const taken = await portsTaken([...ports, FAKE_X_PORT, FAKE_CHAIN_PORT]);
+if (taken) {
+  console.error(taken);
+  process.exit(1);
+}
 
 /** Run `pnpm <args>` with this environment, failing the whole run if it exits with an error. */
 const run = (args: string[], env: NodeJS.ProcessEnv, what: string) => {

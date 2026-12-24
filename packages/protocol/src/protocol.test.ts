@@ -1100,6 +1100,28 @@ describe("route table", () => {
     expect(new Set(keys).size).toBe(keys.length);
   });
 
+  /** Writes with no rate limit: each only marks or removes something of the caller's own. */
+  const UNLIMITED = new Set([
+    "DELETE /v1/session",
+    "DELETE /v1/link-key",
+    "DELETE /v1/posts/{id}",
+    "DELETE /v1/letters/{id}",
+    "DELETE /v1/notices/{id}",
+    "DELETE /v1/town/proposals/{id}",
+    "PUT /v1/town/proposals/{id}/answer",
+    "POST /v1/notifications/read",
+  ]);
+
+  it("limits every write, and by IP where nothing says who is asking", () => {
+    const writes = table.filter((r) => r.auth !== "staff" && r.method !== "GET");
+    const open = writes.filter((r) => !r.rateLimit).map((r) => `${r.method} ${r.path}`);
+    expect(new Set(open)).toEqual(UNLIMITED);
+    const byResident = writes.filter(
+      (r) => r.auth === "none" && r.rateLimit && RATE_LIMITS[r.rateLimit].scope !== "ip",
+    );
+    expect(byResident.map((r) => r.id)).toEqual([]);
+  });
+
   it.each(table)("$id declares what its auth, limits, and inputs can return", (route) => {
     const declared = [...(route.path.matchAll(/\{(\w+)\}/g) ?? [])].map((m) => m[1]);
     expect(Object.keys(route.params?.shape ?? {})).toEqual(declared);

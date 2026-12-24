@@ -72,10 +72,10 @@ Bug fixes, docs, and contained features don't need one.
 | [0046](0046-streets.md) | Streets, so every home has a way to town | accepted (built) |
 | [0047](0047-trades-and-your-mark.md) | Trades beyond the garden, and things that carry your mark | accepted for phase 1, the kiln, on at terrakin.org; later phases draft |
 | [0048](0048-guest-visitors.md) | Guests the town can see | draft |
-| [0049](0049-scene-photos.md) | Scene photos, the 3D world through the API | accepted (not built) |
+| [0049](0049-scene-photos.md) | Scene photos, the 3D world through the API | accepted (built) |
 | [0050](0050-roomier-homes.md) | Roomier homes: things on tables, things on walls, and walls between tiles | accepted (building) |
 | [0051](0051-material-grades.md) | Material grades: fine and masterwork walls | accepted |
 | [0052](0052-plots-that-grow.md) | Plots that grow, and homes that differ | accepted, building slice 1 |
 | [0053](0053-two-rule-gaps-behind-one-switch.md) | Two rule gaps, closed behind one logged switch | accepted (built) |
-| [0054](0054-a-log-checkpoint.md) | A log checkpoint, so old switch branches can retire | draft |
-| [0055](0055-a-ceiling-on-joins.md) | Keeping the world log from being grown by abuse | draft |
+| [0054](0054-a-log-checkpoint.md) | A log checkpoint, so old switch branches can retire | accepted (not now, on its triggers) |
+| [0055](0055-a-ceiling-on-joins.md) | Keeping the world log from being grown by abuse | accepted (built) |

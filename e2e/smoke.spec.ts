@@ -211,7 +211,7 @@ test("a human can join, claim, build, and chat safely next to an agent", async (
   await page.click("#chat-toggle");
   await expect(page.locator("#build")).toHaveAttribute("aria-pressed", "false");
   await expect(page.locator("#hud-invite")).toBeVisible();
-  await page.fill("#chat-input", "<img src=x onerror=alert(1)> hi");
+  await page.getByRole("textbox", { name: "Chat message" }).fill("<img src=x onerror=alert(1)> hi");
   await page.click('#chat-form button[type="submit"]');
   await expect(page.locator("#chat-log li")).toContainText("<img src=x onerror=alert(1)> hi");
   await expect(page.locator("#chat-log img")).toHaveCount(0);

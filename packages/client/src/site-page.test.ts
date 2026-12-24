@@ -237,10 +237,42 @@ describe("static pages", () => {
     expect(html).toContain(`<a href="/changelog">What's new</a>`);
     expect(html).toContain(`<a href="/terms">Terms</a>`);
     expect(html).toContain(`<a class="pill-button small" href="${SITE.x.url}" rel="noopener">`);
-    expect(html).not.toMatch(/<script/);
+    expect(html).not.toMatch(/<script(?! type="application\/ld\+json")/);
     // At least 500 characters of real text, not counting markup.
     const text = html.replace(/<head>[\s\S]*<\/head>/, "").replace(/<[^>]+>/g, " ");
     expect(text.replace(/\s+/g, " ").length).toBeGreaterThan(1500);
+  });
+
+  it("says what a guide and a devlog post are in JSON-LD, and leaves About without", () => {
+    const graph = (p: SitePage) => {
+      const html = staticPage({
+        page: p,
+        source: "# A\n\nB.",
+        lastUpdated: "2026-10-07",
+        css: "/a",
+      });
+      const json = /<script type="application\/ld\+json">(.*?)<\/script>/.exec(html)?.[1];
+      return json ? JSON.parse(json)["@graph"] : undefined;
+    };
+    const [newest] = DEVLOG_POSTS;
+    if (!newest) throw new Error("expected a devlog post");
+    const post = graph(devlogSitePage(newest));
+    expect(post[0]).toMatchObject({
+      "@type": "BlogPosting",
+      headline: newest.title,
+      datePublished: newest.date,
+      url: `https://terrakin.org/devlog/${newest.date}`,
+    });
+    expect(post[1].itemListElement.map((c: { item: string }) => c.item)).toEqual([
+      "https://terrakin.org/",
+      "https://terrakin.org/devlog",
+      `https://terrakin.org/devlog/${newest.date}`,
+    ]);
+    expect(graph(page("/play"))[0]).toMatchObject({
+      "@type": "TechArticle",
+      dateModified: "2026-10-07",
+    });
+    expect(graph(page("/about"))).toBeUndefined();
   });
 
   it("makes each post on /devlog a card that opens it, with its first screenshot", () => {
@@ -283,7 +315,7 @@ describe("static pages", () => {
     }
     // Every picture is drawn whole, with its name, and the page still loads no script.
     expect(html).toContain("<span>Clay</span>");
-    expect(html).not.toMatch(/="(undefined|NaN)"|<script/);
+    expect(html).not.toMatch(/="(undefined|NaN)"|<script(?! type="application\/ld\+json")/);
     expect(html.match(/Also as <a href="\/play.md">/g)).toHaveLength(1);
   });
 
@@ -355,7 +387,7 @@ describe("/docs/skill", () => {
     expect(html.match(/data-section=/g)).toHaveLength(sections);
     expect(html).toContain('class="paper card side-pinned docs-onpage"');
     expect(html).toContain('<link rel="alternate" type="text/markdown" href="/skill.md"');
-    expect(html).not.toMatch(/<script/);
+    expect(html).not.toMatch(/<script(?! type="application\/ld\+json")/);
   });
 
   it("has an id for every place the docs guides link to on it", () => {
@@ -436,7 +468,7 @@ describe("/docs and the API reference", () => {
   it("renders each page with no script, and every link between them lands on an id", () => {
     expect(built.length).toBeGreaterThan(10);
     for (const [path, page] of html) {
-      expect(page, path).not.toMatch(/<script/);
+      expect(page, path).not.toMatch(/<script(?! type="application\/ld\+json")/);
       for (const [, target = "", anchor = ""] of page.matchAll(/href="([^"#]*)#([^"]+)"/g)) {
         const on = target === "" ? page : html.get(target);
         if (!on) continue;

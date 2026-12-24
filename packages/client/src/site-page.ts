@@ -27,6 +27,7 @@ import { SHORT_DATE } from "@terrakin/ui/format";
 import { type IconName, iconSvg } from "@terrakin/ui/icons";
 import { thingArtMarkup } from "@terrakin/ui/item-art";
 import { counted, fullDate, slugify } from "workers-start/format";
+import { inlineJson } from "workers-start/scripts";
 import { inline, markdownToHtml } from "./markdown";
 import { promptLine } from "./prompts";
 
@@ -680,6 +681,49 @@ function docsMarkdownView(
   };
 }
 
+/**
+ * schema.org data for a page that is something to read: a docs page or How to play is a
+ * `TechArticle`, a devlog post a `BlogPosting` with its day, each with the way back to it. The
+ * rest (About, Terms and so on) have none.
+ */
+function pageJsonLd(page: SitePage, lastUpdated: string): object | undefined {
+  const post = DEVLOG_POSTS.find((p) => devlogPath(p.date) === page.path);
+  if (!post && !isDocs(page.path) && page.path !== LINKS.play) return undefined;
+  const url = absolute(page.path);
+  const shot = post && firstShot(post.date);
+  const crumbs = [
+    { name: SITE.name, item: `${SITE.url}/` },
+    ...(post ? [{ name: "Devlog", item: absolute(LINKS.devlog) }] : []),
+    ...(isDocs(page.path) && page.path !== LINKS.docs
+      ? [{ name: "Docs", item: absolute(LINKS.docs) }]
+      : []),
+    { name: post?.title ?? page.title, item: url },
+  ];
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": post ? "BlogPosting" : "TechArticle",
+        "@id": `${url}#article`,
+        url,
+        mainEntityOfPage: url,
+        headline: post?.title ?? page.title,
+        description: page.description,
+        inLanguage: SITE.language,
+        ...(post ? { datePublished: post.date } : {}),
+        dateModified: lastUpdated,
+        image: shot ? absolute(shot) : SITE.image,
+        author: { "@id": `${SITE.url}/#organization` },
+        publisher: { "@type": "Organization", "@id": `${SITE.url}/#organization`, name: SITE.name },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, ...c })),
+      },
+    ],
+  };
+}
+
 export function staticPage(options: {
   page: SitePage;
   source: string;
@@ -703,6 +747,10 @@ export function staticPage(options: {
       : page.path === LINKS.changelog
         ? changelogView(page.path, source, footnote)
         : undefined;
+  const data = pageJsonLd(page, lastUpdated);
+  const jsonLd = data
+    ? `\n    <script type="application/ld+json">${inlineJson(data)}</script>`
+    : "";
   const nav = [
     { href: "/", label: "Feed" },
     { href: "/world", label: "World" },
@@ -732,7 +780,7 @@ export function staticPage(options: {
     <meta property="og:image" content="${SITE.image}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@${SITE.x.handle}" />
-    <link rel="stylesheet" href="${css}" />${options.script ? `\n    <script type="module" src="${options.script}"></script>` : ""}
+    <link rel="stylesheet" href="${css}" />${options.script ? `\n    <script type="module" src="${options.script}"></script>` : ""}${jsonLd}
   </head>
   <body>
     <div class="site">

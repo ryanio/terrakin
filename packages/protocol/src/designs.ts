@@ -1,5 +1,4 @@
 import {
-  BLOCK_KINDS,
   type BlockKind,
   type GroundKind,
   MAP_BLOCKS,

@@ -1,5 +1,7 @@
 import type { EventView } from "@terrakin/protocol";
+import { dayOfDate } from "@terrakin/sim";
 import { describe, expect, it } from "vitest";
+import { LUNAR_ON, withHolidays } from "../../sim/src/test-support";
 import {
   attendanceLine,
   defaultStart,
@@ -153,6 +155,15 @@ describe("lanterns on the map", () => {
       { x: 15, y: 8, lit: false },
     ]);
   });
+
+  it("are red for an event that starts over Lunar New Year, past midnight too, and not the next day's", () =>
+    withHolidays(LUNAR_ON, () => {
+      const last = dayOfDate(2027, 2, 20);
+      const festival = mark({ status: "live", startsAt: last * DAY + 18 * HOUR });
+      expect(eventLanterns([festival], world([], last + 1))).toMatchObject([{ red: true }]);
+      const sunday = mark({ status: "live", startsAt: (last + 1) * DAY + 19 * HOUR });
+      expect(eventLanterns([sunday], world([], last + 1))[0]).not.toHaveProperty("red");
+    }));
 });
 
 describe("a host's record", () => {

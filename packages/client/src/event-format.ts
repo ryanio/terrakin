@@ -11,6 +11,7 @@ import {
   type Glaze,
   HOUR_MS,
   ITEM_INFO,
+  inHoliday,
   MINUTE_MS,
 } from "@terrakin/sim";
 import { counted, plural } from "workers-start/format";
@@ -172,6 +173,8 @@ export interface Lantern {
   x: number;
   y: number;
   lit: boolean;
+  /** Its event starts over Lunar New Year (RFC 0035), so it's a red one. */
+  red?: true;
 }
 
 /**
@@ -190,17 +193,18 @@ export function eventLanterns(
 ): Lantern[] {
   const out: Lantern[] = [];
   const seen = new Set<string>();
-  const put = (x: number, y: number, lit: boolean) => {
+  const put = (x: number, y: number, lit: boolean, red: boolean) => {
     const key = `${x},${y}`;
     if (seen.has(key)) return;
     seen.add(key);
-    out.push({ x, y, lit });
+    out.push({ x, y, lit, ...(red ? { red } : {}) });
   };
   const s = world.plotSize;
   for (const e of marks) {
     const today = world.day !== undefined && Math.floor(e.startsAt / DAY_MS) === world.day;
     if (e.status !== "live" && !today) continue;
     const lit = e.status === "live";
+    const red = inHoliday("lunar_new_year", Math.floor(e.startsAt / DAY_MS));
     const x0 = e.px * s;
     const y0 = e.py * s;
     if (lit && e.town) {
@@ -212,7 +216,7 @@ export function eventLanterns(
           [x0, y0 + i],
           [x0 + s - 1, y0 + i],
         ] as const) {
-          if ((x + y) % 2 === 0 && !world.taken(x, y)) put(x, y, true);
+          if ((x + y) % 2 === 0 && !world.taken(x, y)) put(x, y, true, red);
         }
       }
       continue;
@@ -224,7 +228,7 @@ export function eventLanterns(
       [x0 + s - 1, y0 + s - 1],
     ] as const;
     const open = corners.find(([x, y]) => !world.taken(x, y));
-    if (open) put(open[0], open[1], lit);
+    if (open) put(open[0], open[1], lit, red);
   }
   return out;
 }

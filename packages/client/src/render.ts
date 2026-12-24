@@ -11,7 +11,6 @@ import {
   HEARTH_DOOR,
   hanukkahNight,
   holidaysOf,
-  inHoliday,
   isDecorKind,
   isFurnitureKind,
   isReady,
@@ -763,11 +762,6 @@ export function render(
         taken: (x, y) =>
           mirror.blocks.has(tileKey(x, y)) || mirror.isTownHall(x, y) || mirror.isShop(x, y),
       });
-  // Red ones over Lunar New Year (RFC 0035), and past midnight on the Lantern Festival's night.
-  const today = mirror.day;
-  const red =
-    today !== undefined && [today, today - 1].some((day) => inHoliday("lunar_new_year", day));
-  const paintEventLantern = red ? paintRedLantern : paintLantern;
   for (const l of lanternsOut) {
     if (l.x < x0 || l.x > x1 || l.y < y0 || l.y > y1) continue;
     const { sx, sy } = tileToScreen(cam, l.x, l.y);
@@ -784,7 +778,7 @@ export function render(
       ctx.fillRect(shade.sx - scale, shade.sy - scale, scale * 2, scale * 2);
       lanterns.push(shade);
     }
-    paintEventLantern(ctx, left, top, size);
+    (l.red ? paintRedLantern : paintLantern)(ctx, left, top, size);
   }
 
   // ---- game tables (RFC 0011): a table with a die on it, glowing while a game plays ----

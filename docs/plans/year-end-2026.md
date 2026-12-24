@@ -18,7 +18,7 @@ The calendar was the gap. After New Year's the world had no dated holiday until 
 - One h1 a page, structured data on docs, devlog, and guide pages, and a name on the chat box (findings 14, 15, and 16, 10fde315).
 - Biome, `doc-refs`, and `workers-start` updated, which unblocks the dev-tools update (finding 4, c17d84c7).
 - One copy of the rule for an IP's network (finding 18, 3fd1a804).
-- [RFC 0035](../rfcs/0035-holidays-through-the-year.md) accepted, and Lunar New Year built off the calendar (finding 3, LNY_SHA, [decision 0446](../knowledge/decisions/0446-lunar-new-year-s-numbers-and-a-holiday-built-before-it-s-on-.md)).
+- [RFC 0035](../rfcs/0035-holidays-through-the-year.md) accepted, and Lunar New Year built off the calendar (finding 3, b7d0c0ae, [decision 0446](../knowledge/decisions/0446-lunar-new-year-s-numbers-and-a-holiday-built-before-it-s-on-.md)).
 
 Skipped: finding 6, since both guards already have a test that fails without them. Finding 5, the Dockerfile, since Docker wasn't running to build the image with. The rate limit window half of finding 18, since the package's limiter is a Cloudflare binding and has nothing for a window in memory.
 

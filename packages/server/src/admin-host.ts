@@ -37,8 +37,7 @@ function adminRefusal(url: URL, status: 401 | 403 | 503, code: string, message: 
 }
 
 export type AdminGate =
-  | { email: string | undefined; service?: typeof DEPLOY_SERVICE }
-  | { refuse: Response };
+  { email: string | undefined; service?: typeof DEPLOY_SERVICE } | { refuse: Response };
 
 /**
  * Who is calling the admin host. With Access set up, only a request carrying a valid Access JWT

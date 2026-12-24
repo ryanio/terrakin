@@ -124,9 +124,7 @@ function whereLine(world: LookWorld, x: number, y: number, me: string | undefine
 
 /** What Go there sends: a visit to a neighbor's door, home to your own hearth, or a walk. */
 export type Way =
-  | { type: "visit"; px: number; py: number }
-  | { type: "home" }
-  | { type: "walk"; to: Tile };
+  { type: "visit"; px: number; py: number } | { type: "home" } | { type: "walk"; to: Tile };
 
 /**
  * How to get to a place. A plot someone else lives on is a `visit`, which lands you at its door

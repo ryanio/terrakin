@@ -7,8 +7,7 @@
 
 /** What a link asks to look at. */
 export type LookTarget =
-  | { kind: "resident"; id: string }
-  | { kind: "plot"; px: number; py: number };
+  { kind: "resident"; id: string } | { kind: "plot"; px: number; py: number };
 
 export interface WorldLink {
   /** The place to look at, when `at` named one in a shape we know. */

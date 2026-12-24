@@ -21,7 +21,7 @@
     "lucide": "1.85.0",
     "satori": "0.32.0",
     "workers-cards": "^0.3.1",
-    "workers-start": "^0.39.0"
+    "workers-start": "^0.39.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

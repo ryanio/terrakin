@@ -148,8 +148,7 @@ export interface PetitionAnswer {
  */
 
 export type SocialResult<T> =
-  | { ok: true; value: T }
-  | { ok: false; code: ErrorCode; message: string; retryAfter?: number };
+  { ok: true; value: T } | { ok: false; code: ErrorCode; message: string; retryAfter?: number };
 
 export interface SocialLimits {
   /** Posts (including replies and quotes) per resident per rolling 24 hours. */

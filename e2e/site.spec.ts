@@ -49,7 +49,6 @@ test("the homepage and every static page render, describe themselves, and have M
       expect(response?.status()).toBe(200);
       expect(response?.headers().link).toContain(`<${md}>; rel="alternate"`);
       await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-      // biome-ignore lint/performance/useDomNodeTextContent: innerText leaves out hidden text, and this test reads only what a person sees
       const text = (await page.locator("main").innerText()).trim();
       expect(text.length).toBeGreaterThan(500);
       await expect(page.locator(`link[rel="alternate"][type="text/markdown"]`)).toHaveAttribute(

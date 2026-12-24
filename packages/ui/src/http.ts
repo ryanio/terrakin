@@ -6,8 +6,7 @@
 import { ErrorBody } from "@terrakin/protocol";
 
 export type Result<T> =
-  | { ok: true; data: T }
-  | { ok: false; status: number; code: string; message: string };
+  { ok: true; data: T } | { ok: false; status: number; code: string; message: string };
 
 /** Anything with a zod-style `safeParse`. */
 export interface Schema<T> {

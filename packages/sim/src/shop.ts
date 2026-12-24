@@ -115,13 +115,7 @@ export const SHOP_SKUS: readonly ShopSku[] = [
   ...sold(WALL_DECOR_KINDS),
 ];
 export type ShopSku =
-  | DecorKind
-  | ShopWear
-  | SeedKind
-  | StapleKind
-  | SweetKind
-  | TrinketKind
-  | WallDecorKind;
+  DecorKind | ShopWear | SeedKind | StapleKind | SweetKind | TrinketKind | WallDecorKind;
 
 export type ShopSection = "decor" | "wear" | "garden" | "pantry";
 

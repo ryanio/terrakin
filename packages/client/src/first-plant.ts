@@ -43,8 +43,7 @@ export interface PlantView {
 }
 
 export type PlantPlan =
-  | { tile: Tile; place: boolean; crop: Crop }
-  | { problem: "no_seeds" | "no_room" };
+  { tile: Tile; place: boolean; crop: Crop } | { problem: "no_seeds" | "no_room" };
 
 const key = (t: Tile) => `${t.x},${t.y}`;
 

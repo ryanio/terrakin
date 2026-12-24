@@ -111,8 +111,7 @@ export const INELIGIBLE_REASONS = [
 export type IneligibleReason = (typeof INELIGIBLE_REASONS)[number];
 
 export type Eligibility =
-  | { eligible: true }
-  | { eligible: false; reason: IneligibleReason; message: string };
+  { eligible: true } | { eligible: false; reason: IneligibleReason; message: string };
 
 const no = (reason: IneligibleReason, message: string): Eligibility => ({
   eligible: false,

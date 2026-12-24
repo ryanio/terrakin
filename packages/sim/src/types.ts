@@ -3678,5 +3678,4 @@ export interface Rejection {
 }
 
 export type ApplyResult =
-  | { ok: true; seq: number; events: WorldEvent[] }
-  | { ok: false; rejection: Rejection };
+  { ok: true; seq: number; events: WorldEvent[] } | { ok: false; rejection: Rejection };

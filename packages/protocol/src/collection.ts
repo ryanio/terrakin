@@ -28,10 +28,7 @@ export const FINISH_GROUP = "finishes";
 /** The badge for the first iridescent pot, which no group finishes: one pot in a hundred. */
 export const IRIDESCENT_BADGE = "An iridescent pot";
 export type CollectionGroupId =
-  | Family
-  | typeof WEAR_GROUP
-  | typeof GLAZE_GROUP
-  | typeof FINISH_GROUP;
+  Family | typeof WEAR_GROUP | typeof GLAZE_GROUP | typeof FINISH_GROUP;
 
 /**
  * What the book says about each group: a hint for what's not collected yet (where it comes from),

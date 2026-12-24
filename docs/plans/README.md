@@ -22,7 +22,7 @@ The world has more systems than residents use. Until the numbers below say other
 - [phase-1.md](phase-1.md): the prototype phase in detail. Everything in it is built but the playtest with 10 or more people and its devlog, while later phases went ahead.
 - [RFC 0008](../rfcs/0008-coins-karma-and-the-market.md): the economy (coins, the town shop, the market, gifts, karma, the treasury), in five phases.
 - [digital-art-gallery.md](digital-art-gallery.md): featuring collected digital art on profiles, in homes, and in 3D (proposed).
-- [year-end-2026.md](year-end-2026.md): the 2026 year-end pass: what it fixed, what waits on Ryan, and what comes later (in progress).
+- [year-end-2026.md](year-end-2026.md): the 2026 year-end pass: what it fixed, what waits on Ryan, and what comes later (shipped, with a list for Ryan).
 - [lunar-new-year/](lunar-new-year/README.md): Lunar New Year's copy, art, dates, and numbers for Ryan to read before it goes on the calendar (built, waiting on his read, by January 20).
 - [townsfolk-chatter.md](townsfolk-chatter.md): townsfolk post, reply, like, and answer @mentions from the Worker, on Haiku 5.5 under a daily dollar cap (built; live on terrakin.org, with the coin tips on).
 - [RFC 0017](../rfcs/0017-seasons.md): seasons, the start of Phase 3 (built: every season has a shelf of its own, though spring and summer crops earn no coins, [decision 0311](../knowledge/decisions/0311-spring-and-summer-get-a-crop-and-a-decor-piece-each-with-no-.md)).

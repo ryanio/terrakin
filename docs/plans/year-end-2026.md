@@ -1,6 +1,6 @@
 # The 2026 year-end pass
 
-Status: in progress, 2026-12-23. A review of the whole repo, what it fixed, what waits on Ryan, and what comes later.
+Status: shipped 2026-12-23, with the list below waiting on Ryan. A review of the whole repo, what it fixed, and what comes later.
 
 ## Year in brief
 

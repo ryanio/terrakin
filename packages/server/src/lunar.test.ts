@@ -56,7 +56,7 @@ const festivals = () =>
 it("books the Lantern Festival on the fifteenth evening, once it's on the calendar", async () => {
   await withHolidays(LUNAR_ON, () =>
     expect(festivals()).toMatchObject([
-      { key: "lantern-festival-2027", startsAt: "2027-02-20T18:00:00.000Z" },
+      { title: "Lantern Festival", startsAt: "2027-02-20T18:00:00.000Z" },
     ]),
   );
   await withHolidays(LUNAR_OFF, () => expect(festivals()).toEqual([]));

@@ -224,6 +224,8 @@ export interface PhotoKit {
   heads(): PhotoHead[];
   /** Draw the picture: the photo's one frame. */
   draw(): void;
+  /** Whether the GPU context is gone, known at once rather than when the page hears of it. */
+  lost(): boolean;
 }
 
 export interface World3dFrame {
@@ -1596,6 +1598,7 @@ export function createWorld3d(host: HTMLElement, opts: World3dOptions): World3d 
       },
       lens: () => ({ fovDeg: camera.fov, aspect: camera.aspect }),
       draw: () => stage.draw(),
+      lost: () => renderer.getContext().isContextLost(),
       aim(view) {
         started = true;
         // The walking camera's limits don't hold a photo: a selfie stands close and level.

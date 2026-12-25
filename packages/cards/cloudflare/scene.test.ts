@@ -55,7 +55,7 @@ const take = (run: ReturnType<typeof browserRun>) =>
   renderScene(run as unknown as Fetcher, `${ORIGIN}/photo?t=${TICKET}`, ORIGIN, OPTIONS);
 
 describe("renderScene", () => {
-  it.each(["load", "draw", "lost", ""])(
+  it.each(["load", "stage", "draw", "lost", ""])(
     "tries one new browser when the open one fails at %j",
     async (step) => {
       const run = browserRun(step);

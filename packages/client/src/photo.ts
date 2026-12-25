@@ -10,9 +10,10 @@ import "@fontsource-variable/figtree";
 import "@fontsource-variable/fraunces/full.css";
 import "./photo.css";
 import { PhotoScene, SCENE_PHOTO_LIMITS, WorldSnapshot } from "@terrakin/protocol";
+import type { ShootStep } from "./photo-page";
 
 /** The step a photo is on, which a failure names: a fixed word, never anything the page read. */
-type Step = "ticket" | "scene" | "world" | "parse" | "root" | "load" | "draw" | "lost";
+type Step = "ticket" | "scene" | "world" | "parse" | "root" | "load" | ShootStep | "lost";
 let step: Step = "ticket";
 
 const say = (state: "ready" | "failed" | undefined) => {
@@ -41,8 +42,9 @@ async function take(ticket: string) {
   if (!root) return say("failed");
   step = "load";
   const { shoot, StageLost } = await import("./photo-page");
-  step = "draw";
-  await shoot(root, scene, world).catch((err: unknown) => {
+  await shoot(root, scene, world, (part) => {
+    step = part;
+  }).catch((err: unknown) => {
     if (err instanceof StageLost) step = "lost";
     throw err;
   });

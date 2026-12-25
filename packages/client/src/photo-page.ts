@@ -46,7 +46,37 @@ let kept: { w: ReturnType<typeof createWorld3d>; host: HTMLElement } | undefined
 /** The 3D view lost its GPU context during a photo, so the photo drew nothing. */
 export class StageLost extends Error {}
 
-export async function shoot(root: HTMLElement, scene: PhotoScene, world: WorldSnapshot) {
+/**
+ * The part of a photo being taken, a fixed word a failure names: reading the snapshot (`mirror`),
+ * starting the 3D view (`stage`), building the plots in view (`build`), the one frame (`draw`), or
+ * the name tags and the stamp (`tags`).
+ */
+export type ShootStep = "mirror" | "stage" | "build" | "draw" | "tags";
+
+/**
+ * Take the photo, telling `on` each part as it starts. It throws `StageLost` when the GPU context
+ * went away, whatever that broke.
+ */
+export async function shoot(
+  root: HTMLElement,
+  scene: PhotoScene,
+  world: WorldSnapshot,
+  on: (step: ShootStep) => void,
+) {
+  try {
+    await compose(root, scene, world, on);
+  } catch (err) {
+    throw kept?.w.photo.lost() ? new StageLost("the 3D view stopped", { cause: err }) : err;
+  }
+}
+
+async function compose(
+  root: HTMLElement,
+  scene: PhotoScene,
+  world: WorldSnapshot,
+  on: (step: ShootStep) => void,
+) {
+  on("mirror");
   const mirror = new Mirror(world);
   // Only who the scene lets in: nobody away, suspended, or blocked either way. The rest are an
   // empty tile, as the map draws a blocked resident.
@@ -67,6 +97,7 @@ export async function shoot(root: HTMLElement, scene: PhotoScene, world: WorldSn
   // The subject faces the camera, which always looks from the south.
   if (subject) mirror.facing.set(subject, "s");
 
+  on("stage");
   const host = kept?.host ?? h("div", { class: "photo-scene" });
   for (const old of host.querySelectorAll(".photo-tags")) old.remove();
   const tags = h("canvas", {
@@ -92,6 +123,7 @@ export async function shoot(root: HTMLElement, scene: PhotoScene, world: WorldSn
   // The stage sizes its lens to the frame when its resize observer first fires, which is after
   // the next frame's callbacks, so wait for the one after.
   await frames(2);
+  on("build");
   const { season, weather } = skyNow(scene.nowMs, mirror.day);
   const sky = new Sky().update(weather, 0, true);
   const frame: World3dFrame = {
@@ -135,6 +167,7 @@ export async function shoot(root: HTMLElement, scene: PhotoScene, world: WorldSn
   do w.sync(frame);
   while (w.photo.busy() && ++syncs < MAX_SYNCS);
 
+  on("draw");
   const fig = subject ? w.photo.figure(subject) : undefined;
   const view: PhotoView = photoView(scene.framing, {
     // Where the subject is drawn, which a hearth's stand can pull off their tile.
@@ -149,6 +182,7 @@ export async function shoot(root: HTMLElement, scene: PhotoScene, world: WorldSn
   w.photo.draw();
   if (kept?.w !== w) throw new StageLost("the 3D view stopped");
 
+  on("tags");
   let more = 0;
   if (scene.names) {
     // Measured and drawn in the tags' own face.

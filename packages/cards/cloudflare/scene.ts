@@ -59,8 +59,8 @@ const PAGE_STEP = /^[a-z]{1,12}$/;
 
 /**
  * Steps that fail the same way in any browser: the ticket, what it answers, or the page itself.
- * The rest (`load`, `draw`, `lost`, or no step named) can be the open browser's own fault, like a
- * GPU context it lost while it sat idle, so those get one new browser.
+ * The rest (`load`, a part of the drawing, `lost`, or no step named) can be the open browser's own
+ * fault, like a GPU context it lost while it sat idle, so those get one new browser.
  */
 const FAILS_ANYWHERE = new Set(["ticket", "scene", "world", "parse", "root"]);
 

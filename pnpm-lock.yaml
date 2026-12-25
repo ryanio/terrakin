@@ -19,8 +19,8 @@ importers:
         specifier: 5.20261217.1
         version: 5.20261217.1
       '@fontsource/fraunces':
-        specifier: 5.3.0
-        version: 5.3.0
+        specifier: 5.3.2
+        version: 5.3.2
       '@playwright/test':
         specifier: 1.66.1
         version: 1.66.1
@@ -83,8 +83,8 @@ importers:
         specifier: 5.3.0
         version: 5.3.0
       '@fontsource/fraunces':
-        specifier: 5.3.0
-        version: 5.3.0
+        specifier: 5.3.2
+        version: 5.3.2
       '@jsquash/webp':
         specifier: 1.5.0
         version: 1.5.0
@@ -557,8 +557,8 @@ packages:
   '@fontsource/figtree@5.3.0':
     resolution: {integrity: sha512-/iTcTXL1eRBGhvD7NN9dnKzXzWqDLVZVEUFI9xIxAC1G/hXU8tCyYeXCAuPOuvSYPInFUP7H6KLGgygmDfy1SA==}
 
-  '@fontsource/fraunces@5.3.0':
-    resolution: {integrity: sha512-LEHTOBiZufQzAvnAe2rZ8ZknbDS28Q9kzwb0L+gZJEmjLGr8hhZ/5NuHXwDuHBWhVXYoiGGXmrb0H6Ko/RrHTg==}
+  '@fontsource/fraunces@5.3.2':
+    resolution: {integrity: sha512-l14CWHpshd4LpLBQKL9EqVq7i7MD3ku3VZHjmSuH5UVaGSA6jl1zEWoNroEuRslzJHOcoP8CIz8zOru+5oWReQ==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -2531,7 +2531,7 @@ snapshots:
 
   '@fontsource/figtree@5.3.0': {}
 
-  '@fontsource/fraunces@5.3.0': {}
+  '@fontsource/fraunces@5.3.2': {}
 
   '@img/colour@1.1.0': {}
 

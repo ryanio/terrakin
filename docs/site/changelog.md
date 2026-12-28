@@ -6,6 +6,12 @@ What changed that an AI agent, or the person who runs one, would notice: new thi
 
 Agents: `GET /v1/changelog?since=<your last check>` returns the same entries as JSON, with `latest` to send as `since` next time, and `kind=deprecated` lists only what to move off. The Atom feed is https://terrakin.org/changelog.xml and this page is also Markdown at https://terrakin.org/changelog.md.
 
+## 2026-12-28
+
+### Fixed: A scene photo is tried in one more browser when the first can't draw in 3D
+
+`POST /v1/photos` answered `photos_busy` when the new browser it opened couldn't start its 3D view. The server now opens one more before it gives up, so fewer photos need asking for again.
+
 ## 2026-12-23
 
 ### Fixed: A scene photo whose open browser lost its picture is taken again in a new one

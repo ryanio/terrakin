@@ -64,6 +64,12 @@ const PAGE_STEP = /^[a-z]{1,12}$/;
  */
 const FAILS_ANYWHERE = new Set(["ticket", "scene", "world", "parse", "root"]);
 
+/**
+ * Steps that say the browser itself can't draw in 3D: it wouldn't start the 3D view, or its GPU
+ * context went. A new browser can come up that way too, so one that does is replaced, once.
+ */
+const BROWSER_CANT_DRAW = new Set(["stage", "lost"]);
+
 /** The photo page drew nothing and said so, naming the `step` it was on, or `""`. */
 class PageFailed extends Error {
   constructor(readonly step: string) {
@@ -76,7 +82,8 @@ class PageFailed extends Error {
  * it was drawn in, left open. The browser in `o.warm` is asked first, for `o.warmTryMs`: its photo
  * page takes the next ticket in place, its scene's drawing programs already compiled, which is most
  * of a photo's time. When it's gone, too slow, its page too old, or it fails at a step a new browser
- * may not, a new browser is opened, once, which Browser Run closes after sitting idle `o.keepMs`.
+ * may not, a new browser is opened, which Browser Run closes after sitting idle `o.keepMs`. A new
+ * browser that can't draw in 3D is replaced by one more, in what's left of the same time.
  */
 export async function renderScene(
   binding: Fetcher,
@@ -106,16 +113,22 @@ export async function renderScene(
       }
     }
   }
-  const { browser, socket } = await openBrowser(binding, o.keepMs).catch(() =>
-    openBrowser(binding, o.keepMs),
-  );
-  const png = await shoot(new Devtools(socket), "load", {
-    url,
-    origin,
-    ticket,
-    readyMs: o.readyMs,
-  });
-  return { png, browser };
+  // Loading and drawing each have `readyMs`, which both new browsers share.
+  const until = Date.now() + o.readyMs * 2;
+  const inNewBrowser = async (readyMs: number): Promise<SceneShot> => {
+    const { browser, socket } = await openBrowser(binding, o.keepMs).catch(() =>
+      openBrowser(binding, o.keepMs),
+    );
+    const png = await shoot(new Devtools(socket), "load", { url, origin, ticket, readyMs });
+    return { png, browser };
+  };
+  try {
+    return await inNewBrowser(o.readyMs);
+  } catch (err) {
+    const left = (until - Date.now()) / 2;
+    if (!(err instanceof PageFailed && BROWSER_CANT_DRAW.has(err.step)) || left <= 0) throw err;
+    return inNewBrowser(Math.min(o.readyMs, left));
+  }
 }
 
 /**

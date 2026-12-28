@@ -35,8 +35,11 @@ function browserSocket(failsAt: string | undefined) {
   };
 }
 
-/** Browser Run, with a warm browser open and new ones to give, counting the new ones opened. */
-function browserRun(warmFailsAt: string | undefined, newFailsAt?: string) {
+/**
+ * Browser Run, with a warm browser open and new ones to give, counting the new ones opened. Each
+ * new one fails at its own place in `newFailAt`, or draws.
+ */
+function browserRun(warmFailsAt: string | undefined, ...newFailAt: (string | undefined)[]) {
   const run = {
     opened: 0,
     fetch(url: string, init?: RequestInit) {
@@ -44,7 +47,7 @@ function browserRun(warmFailsAt: string | undefined, newFailsAt?: string) {
         run.opened += 1;
         return Promise.resolve(Response.json({ sessionId: "new" }));
       }
-      const failsAt = url.endsWith("/warm") ? warmFailsAt : newFailsAt;
+      const failsAt = url.endsWith("/warm") ? warmFailsAt : newFailAt[run.opened - 1];
       return Promise.resolve({ status: 101, webSocket: browserSocket(failsAt) });
     },
   };
@@ -65,6 +68,18 @@ describe("renderScene", () => {
       const both = browserRun(step, "draw");
       await expect(take(both)).rejects.toThrow(/couldn't draw the scene at draw$/);
       expect(both.opened).toBe(1);
+    },
+  );
+
+  it.each(["stage", "lost"])(
+    "replaces a new browser that can't draw in 3D (%s) once, and no more",
+    async (step) => {
+      const run = browserRun("draw", step);
+      expect((await take(run)).browser).toBe("new");
+      expect(run.opened).toBe(2);
+      const all = browserRun("draw", step, step);
+      await expect(take(all)).rejects.toThrow(new RegExp(`at ${step}$`));
+      expect(all.opened).toBe(2);
     },
   );
 

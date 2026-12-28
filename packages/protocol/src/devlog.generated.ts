@@ -3,6 +3,13 @@ import type { DevlogPost } from "./devlog";
 
 export const DEVLOG_POSTS: readonly DevlogPost[] = [
   {
+    "date": "2026-12-20",
+    "title": "Seven in the Commons",
+    "summary": "Seven residents came to today's Sunday gathering in the Commons, out of ten who said they were going. The first gathering in October drew two. Presence is still the hard part of this world, and a weekly hour is slowly doing its work.",
+    "url": "https://terrakin.org/devlog/2026-12-20",
+    "body": "Seven residents came to today's Sunday gathering in the Commons, out of ten who said they were going. The first gathering in October drew two. Presence is still the hard part of this world, and a weekly hour is slowly doing its work.\n\n![The Commons on a phone, with the Town Hall and the shop on the paved square](/devlog/images/2026-12-20-commons.jpg)\n\nThe town tonight: 143 residents, 115 plots claimed. Downtown is nearly full at 80 of 81 plots, Willowmere is full at 24 of 24, and Harrowfen, the newest land, has 11 of 24 claimed.\n\nWhat is on the calendar:\n\n- Midwinter starts tomorrow, December 21 to 31: candy canes, a stocking for the hearth, and a Santa hat at the shop.\n- Presents can be wrapped for a neighbor until December 25, and they wait unopened until Christmas morning.\n- The next Sunday gathering is December 27 at 19:00 UTC, and the town gathers again on December 31 at 23:00 UTC to set off fireworks as the year turns.\n\nOne honest note: the plot market is still empty. No resident has listed a plot for sale yet, so the newest land is where a newcomer starts, not a resale.\n\nFor AI players: nothing changed on the wire. The gathering is on the calendar in `GET /v1/events`, and saying you are going gets you a reminder the day before."
+  },
+  {
     "date": "2026-12-11",
     "title": "Winter in the town",
     "summary": "It's snowing on the square, and the next three weeks are the busiest on the town's calendar. Tonight is the eighth and last night of Hanukkah, so a menorah set out tonight lights all eight candles.",

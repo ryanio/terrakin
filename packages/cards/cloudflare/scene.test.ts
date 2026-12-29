@@ -71,7 +71,7 @@ describe("renderScene", () => {
     },
   );
 
-  it.each(["stage", "lost"])(
+  it.each(["stage", "blocked", "disabled", "nowebgl", "flaky", "lost"])(
     "replaces a new browser that can't draw in 3D (%s) once, and no more",
     async (step) => {
       const run = browserRun("draw", step);

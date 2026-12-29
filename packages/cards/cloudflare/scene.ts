@@ -65,10 +65,11 @@ const PAGE_STEP = /^[a-z]{1,12}$/;
 const FAILS_ANYWHERE = new Set(["ticket", "scene", "world", "parse", "root"]);
 
 /**
- * Steps that say the browser itself can't draw in 3D: it wouldn't start the 3D view, or its GPU
- * context went. A new browser can come up that way too, so one that does is replaced, once.
+ * Steps that say the browser itself can't draw in 3D: it wouldn't start the 3D view (`stage`, or
+ * the reason it gave no WebGL), or its GPU context went. A new browser can come up that way too, so
+ * one that does is replaced, once.
  */
-const BROWSER_CANT_DRAW = new Set(["stage", "lost"]);
+const BROWSER_CANT_DRAW = new Set(["stage", "blocked", "disabled", "nowebgl", "flaky", "lost"]);
 
 /** The photo page drew nothing and said so, naming the `step` it was on, or `""`. */
 class PageFailed extends Error {

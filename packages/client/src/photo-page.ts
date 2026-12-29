@@ -51,11 +51,31 @@ export class StageLost extends Error {}
  * starting the 3D view (`stage`), building the plots in view (`build`), the one frame (`draw`), or
  * the name tags and the stamp (`tags`).
  */
-export type ShootStep = "mirror" | "stage" | "build" | "draw" | "tags";
+export type ShootStep = "mirror" | "stage" | "build" | "draw" | "tags" | NoWebgl;
 
 /**
- * Take the photo, telling `on` each part as it starts. It throws `StageLost` when the GPU context
- * went away, whatever that broke.
+ * Why the browser gave the 3D view no WebGL, from asking it once more: it blocks 3D after a GPU
+ * crash (`blocked`), its GPU is off (`disabled`), another reason (`nowebgl`), or it gave one this
+ * time (`flaky`).
+ */
+type NoWebgl = "blocked" | "disabled" | "nowebgl" | "flaky";
+
+/** The word for a 3D view that got no WebGL, or undefined when `err` is about something else. */
+function noWebgl(err: unknown): NoWebgl | undefined {
+  if (!(err instanceof Error && /creating WebGL context/.test(err.message))) return undefined;
+  const canvas = document.createElement("canvas");
+  let reason = "";
+  canvas.addEventListener("webglcontextcreationerror", (e) => {
+    reason = (e as WebGLContextEvent).statusMessage;
+  });
+  if (canvas.getContext("webgl2")) return "flaky";
+  if (/blocked|not allowed/i.test(reason)) return "blocked";
+  return /disabled/i.test(reason) ? "disabled" : "nowebgl";
+}
+
+/**
+ * Take the photo, telling `on` each part as it starts, and why when the browser gave the 3D view
+ * no WebGL. It throws `StageLost` when the GPU context went away, whatever that broke.
  */
 export async function shoot(
   root: HTMLElement,
@@ -66,7 +86,10 @@ export async function shoot(
   try {
     await compose(root, scene, world, on);
   } catch (err) {
-    throw kept?.w.photo.lost() ? new StageLost("the 3D view stopped", { cause: err }) : err;
+    if (kept?.w.photo.lost()) throw new StageLost("the 3D view stopped", { cause: err });
+    const why = noWebgl(err);
+    if (why) on(why);
+    throw err;
   }
 }
 

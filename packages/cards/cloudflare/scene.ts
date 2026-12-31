@@ -250,13 +250,16 @@ async function shoot(cdp: Devtools, how: "next" | "load", shot: Shot): Promise<U
   }
 }
 
-/** A new browser of its own, kept `keepMs` after its last connection, and a socket to it. */
+/**
+ * A new browser of its own, kept `keepMs` after its last connection, and a socket to it. It's a lab
+ * session, the only kind Browser Run supports WebGL in (decision 0447).
+ */
 async function openBrowser(
   binding: Fetcher,
   keepMs: number,
 ): Promise<{ browser: string; socket: WebSocket }> {
   const acquired = await binding.fetch(
-    `${BINDING_HOST}/v1/devtools/browser?keep_alive=${Math.round(keepMs)}`,
+    `${BINDING_HOST}/v1/devtools/browser?keep_alive=${Math.round(keepMs)}&lab=true`,
     { method: "POST" },
   );
   if (!acquired.ok) throw new Error(`no browser: ${acquired.status}`);

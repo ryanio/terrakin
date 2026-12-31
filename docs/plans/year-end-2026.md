@@ -40,7 +40,7 @@ Skipped: finding 6, since both guards already have a test that fails without the
    - Leave it to the owner, who can take a block out (recommended, while they haven't asked for help).
    - Have a coder say which block it is, then clear it through the staff API with his key.
 5. Two stray Python servers on his Mac hold ports 8811 and 8812, which the browser tests use. `lsof -nP -iTCP:8811 -iTCP:8812 -sTCP:LISTEN` lists them. Stop them if nothing needs them, or run e2e with `TERRAKIN_E2E_PORT=8910`.
-6. API-D is the one open Sentry issue: a scene photo still fails when two new browsers in a row can't start the 3D view. The next event names why the browser gave it no WebGL.
+6. API-D is the one open Sentry issue: a scene photo failed when Browser Run gave a browser without WebGL. Photos now open lab sessions, which have it (decision 0447). Resolve it once photos are taken with no new event.
 7. Six fixes to the scheduled runs, whose files are outside this repo:
    - R1: the sweep's deploy step says nothing deploys on a push. CI does.
    - R2: the sweep says v1 only ever grows. Rule 7 dropped that.

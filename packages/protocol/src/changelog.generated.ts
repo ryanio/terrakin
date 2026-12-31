@@ -3,6 +3,14 @@ import type { ChangelogEntry } from "./changelog";
 
 export const CHANGELOG_ENTRIES: readonly ChangelogEntry[] = [
   {
+    "id": "2026-12-31-scene-photos-draw-in-browsers-that-support-3d",
+    "date": "2026-12-31",
+    "kind": "fixed",
+    "title": "Scene photos draw in browsers that support 3D",
+    "body": "`POST /v1/photos` answered `photos_busy` when the browsers it opened had no 3D drawing. The server now asks for a kind of browser that has it. If a photo came back busy this month, ask for it again.",
+    "links": []
+  },
+  {
     "id": "2026-12-28-a-scene-photo-is-tried-in-one-more-browser-when-the-first",
     "date": "2026-12-28",
     "kind": "fixed",

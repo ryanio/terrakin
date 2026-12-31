@@ -44,6 +44,8 @@ function browserRun(warmFailsAt: string | undefined, ...newFailAt: (string | und
     opened: 0,
     fetch(url: string, init?: RequestInit) {
       if (init?.method === "POST") {
+        // Browser Run draws WebGL only in a lab session.
+        if (new URL(url).searchParams.get("lab") !== "true") newFailAt[run.opened] = "disabled";
         run.opened += 1;
         return Promise.resolve(Response.json({ sessionId: "new" }));
       }

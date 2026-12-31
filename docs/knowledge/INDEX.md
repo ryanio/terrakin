@@ -373,6 +373,7 @@ What we chose and why. Newest last.
 - [Page edition 4 reads a page's recipe from the tile it was rolled on](decisions/0444-page-edition-4-reads-a-page-s-recipe-from-the-tile-it-was-ro.md) · 2026-11-28 · accepted · `sim` `recipes` `gathering`
 - [A World restart is counted, not reported to Sentry](decisions/0445-a-world-restart-is-counted-not-reported-to-sentry.md) · 2026-12-23 · accepted · `server` `cloudflare` `telemetry` `reliability`
 - [Lunar New Year's numbers, and a holiday built before it's on the calendar](decisions/0446-lunar-new-year-s-numbers-and-a-holiday-built-before-it-s-on-.md) · 2026-12-23 · accepted · `sim` `economy` `numbers` `holidays` `client`
+- [Scene photos use Browser Run's lab sessions, the only ones with WebGL](decisions/0447-scene-photos-use-browser-run-s-lab-sessions-the-only-ones-wi.md) · 2026-12-31 · accepted · `scene-photos` `browser-run` `reliability`
 
 ### Superseded
 
